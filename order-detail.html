@@ -46,6 +46,7 @@
         .status-unpaid { background: #fdecea; color: #c0392b; }
         .status-paid { background: #e8f5e9; color: #27ae60; }
         .status-shipped { background: #e3f2fd; color: #2980b9; }
+        .status-delivered { background: #e6f4ea; color: #1e7e34; }
         .status-cancelled { background: #f5f5f5; color: #999; }
         .pay-btn-area { text-align: center; margin: 20px 0; }
         .pay-btn { display: inline-block; padding: 12px 40px; background: #1A1A1A; color: #FAF8F5; border: none; border-radius: 5px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; font-family: inherit; }
@@ -272,8 +273,21 @@
             renderOrderDetail(order);
         }
 
+        function escProof(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function parseProof(raw) {
+            if (!raw) return [];
+            if (Array.isArray(raw)) return raw;
+            try { var p = JSON.parse(raw); return Array.isArray(p) ? p : []; } catch (e) { return []; }
+        }
+        function proofVisible(ph) {
+            if (!ph || !ph.uploaded_at) return true;
+            var t = new Date(ph.uploaded_at).getTime();
+            if (isNaN(t)) return true;
+            return (Date.now() - t) < 48 * 3600 * 1000;
+        }
+
         function renderOrderDetail(order) {
-            const statusMap = { unpaid: '未付款', pending_payment: '待確認付款', paid: '已付款', shipped: '已出貨', cancelled: '已取消' };
+            const statusMap = { unpaid: '未付款', pending_payment: '待確認付款', paid: '已付款', shipped: '已出貨', delivered: '已送達', cancelled: '已取消' };
             const statusClass = 'status-' + order.status;
             
             let items = [];
@@ -332,6 +346,20 @@
             html += '<div class="detail-row"><span class="detail-label">訂單狀態</span><span class="detail-value"><span class="status-badge ' + statusClass + '">' + (statusMap[order.status] || order.status) + '</span></span></div>';
             html += '<div class="detail-row"><span class="detail-label">下單時間</span><span class="detail-value">' + (order.created_at || '').slice(0, 16).replace('T', ' ') + '</span></div>';
             html += '</div>';
+
+            // 送貨憑證（送達照片，滿 48 小時前台自動隱藏）
+            var proofPhotos = parseProof(order.delivery_photos).filter(proofVisible);
+            if (proofPhotos.length) {
+                html += '<div class="detail-section">';
+                html += '<div class="section-title">送貨憑證</div>';
+                proofPhotos.forEach(function (ph) {
+                    html += '<div style="padding:14px 0;border-bottom:1px solid #f0f0f0;">';
+                    if (ph.url) html += '<img src="' + escProof(ph.url) + '" style="width:100%;max-width:280px;border-radius:8px;border:1px solid #eee;" alt="送達照片">';
+                    if (ph.note) html += '<div style="font-size:13px;color:#555;margin-top:8px;line-height:1.7;">' + escProof(ph.note) + '</div>';
+                    html += '</div>';
+                });
+                html += '</div>';
+            }
 
             // 3. 訂購人資訊
             html += '<div class="detail-section">';

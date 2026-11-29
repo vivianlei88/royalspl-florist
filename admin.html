@@ -3722,6 +3722,7 @@ staticPages.forEach(page => {
             'pending_payment': '待確認付款',
             'paid': '已付款',
             'shipped': '已出貨',
+            'delivered': '已送達',
             'refunded': '已退款',
             'cancelled': '已取消',
             'archived': '已封存'
@@ -4151,7 +4152,7 @@ staticPages.forEach(page => {
                 orderRes.data.forEach(function(o) {
                     orderCount++;
                     var s = o.status || '';
-                    if (s === 'paid' || s === 'completed' || s === 'shipped') {
+                    if (s === 'paid' || s === 'completed' || s === 'shipped' || s === 'delivered') {
                         salesAmount += parseFloat(o.total_amount) || 0;
                     } else if (s === 'refunded') {
                         // 退款訂單：全額退款不計入，部分退款按剩餘金額計入
@@ -4222,7 +4223,7 @@ staticPages.forEach(page => {
                 if (o.created_at && o.created_at.slice(0, 10) === dateStr) {
                     dayOrders++;
                     var s = o.status || '';
-                    if (s === 'paid' || s === 'completed' || s === 'shipped') {
+                    if (s === 'paid' || s === 'completed' || s === 'shipped' || s === 'delivered') {
                         daySales += parseFloat(o.total_amount) || 0;
                     } else if (s === 'refunded') {
                         // 退款訂單：全額退款不計入，部分退款按剩餘金額計入
@@ -6528,7 +6529,7 @@ function setShippingScope(v) {
             c.innerHTML = '<div class="page-header" style="display:flex;justify-content:space-between;align-items:center;"><h2 class="page-title">訂單管理</h2><button onclick="showMobileAddOrderForm()" style="padding:12px 24px;background:#1a1a1a;color:white;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;">+ 新增訂單</button></div><div id="ordersTable"></div><div id="addOrderFormContainer" style="display:none;"></div><div id="orderDetailView" style="display:none;"></div><div id="mobileAddOrderForm" style="display:none;"></div>';
         } else {
             // 電腦端：完整功能
-            c.innerHTML = '<div class="page-header"><h2 class="page-title">訂單管理</h2><div class="btn-group"><button class="btn btn-secondary" onclick="exportOrdersCSV()">導出 CSV</button><button class="btn btn-primary" onclick="showAddOrderForm()">新增訂單</button></div></div><div class="btn-group" style="margin-bottom:15px;"><select id="orderStatusFilter" onchange="filterOrdersByStatus()" style="padding:8px 12px;border:1px solid #1A1A1A;border-radius:5px;"><option value="all">全部狀態</option><option value="unpaid">未付款</option><option value="pending_payment">待確認付款</option><option value="paid">已付款</option><option value="shipped">已出貨</option></select><button class="btn btn-danger btn-small" onclick="bulkDeleteOrders()">批量刪除</button></div><div id="ordersTable"></div><div id="addOrderFormContainer" style="display:none;"></div><div id="orderDetailView" style="display:none;"></div>';
+            c.innerHTML = '<div class="page-header"><h2 class="page-title">訂單管理</h2><div class="btn-group"><button class="btn btn-secondary" onclick="exportOrdersCSV()">導出 CSV</button><button class="btn btn-primary" onclick="showAddOrderForm()">新增訂單</button></div></div><div class="btn-group" style="margin-bottom:15px;"><select id="orderStatusFilter" onchange="filterOrdersByStatus()" style="padding:8px 12px;border:1px solid #1A1A1A;border-radius:5px;"><option value="all">全部狀態</option><option value="unpaid">未付款</option><option value="pending_payment">待確認付款</option><option value="paid">已付款</option><option value="shipped">已出貨</option><option value="delivered">已送達</option></select><button class="btn btn-danger btn-small" onclick="bulkDeleteOrders()">批量刪除</button></div><div id="ordersTable"></div><div id="addOrderFormContainer" style="display:none;"></div><div id="orderDetailView" style="display:none;"></div>';
         }
         loadOrders();
     }
@@ -6577,8 +6578,8 @@ function setShippingScope(v) {
                 
                 // 狀態標籤
                 var statusText = getOrderStatusText(o.status);
-                var statusColor = o.status === 'paid' || o.status === 'shipped' ? '#2D5016' : (o.status === 'unpaid' ? '#999' : '#B8860B');
-                var statusBg = o.status === 'paid' || o.status === 'shipped' ? '#E8F5E9' : (o.status === 'unpaid' ? '#F5F5F5' : '#FFF8E1');
+                var statusColor = o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered' ? '#2D5016' : (o.status === 'unpaid' ? '#999' : '#B8860B');
+                var statusBg = o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered' ? '#E8F5E9' : (o.status === 'unpaid' ? '#F5F5F5' : '#FFF8E1');
                 
                 // 訂單卡片
                 h += '<div onclick="openOrderDetail(' + o.id + ')" style="display:flex;gap:15px;padding:15px;background:white;border-radius:12px;margin-bottom:12px;cursor:pointer;border:1px solid #eee;align-items:center;">';
@@ -6623,14 +6624,14 @@ function setShippingScope(v) {
             h += '<tr><td class="checkbox-col"><input type="checkbox" class="order-check" value="' + o.id + '"></td>';
             h += '<td style="width:60px;"><div style="width:50px;height:50px;border-radius:6px;overflow:hidden;background:#f5f5f5;display:flex;align-items:center;justify-content:center;">' + (productImg ? '<img src="' + productImg + '" style="width:100%;height:100%;object-fit:cover;">' : '<span style="color:#ccc;font-size:11px;">無圖</span>') + '</div></td>';
             h += '<td>' + o.order_code + '</td><td>' + (o.created_at || '').slice(0,10) + '</td><td>' + (o.delivery_date || '-') + '</td><td>' + o.recipient_name + '</td><td>' + o.recipient_phone + '</td><td>HK$' + o.total_amount + (o.refund_status ? '<div style="font-size:11px;color:#c0392b;font-weight:600;">已退 HK$' + (o.refund_amount || 0) + '</div>' : '') + '</td>';
-            h += '<td><select onchange="updateOrderStatus(' + o.id + ', this.value)" style="padding:5px;border:1px solid #1A1A1A;border-radius:3px;"><option value="unpaid"' + (o.status === 'unpaid' ? ' selected' : '') + '>未付款</option><option value="pending_payment"' + (o.status === 'pending_payment' ? ' selected' : '') + '>待確認付款</option><option value="paid"' + (o.status === 'paid' ? ' selected' : '') + '>已付款</option><option value="shipped"' + (o.status === 'shipped' ? ' selected' : '') + '>已出貨</option><option value="refunded"' + (o.status === 'refunded' ? ' selected' : '') + '>已退款</option></select></td>';
+            h += '<td><select onchange="updateOrderStatus(' + o.id + ', this.value)" style="padding:5px;border:1px solid #1A1A1A;border-radius:3px;"><option value="unpaid"' + (o.status === 'unpaid' ? ' selected' : '') + '>未付款</option><option value="pending_payment"' + (o.status === 'pending_payment' ? ' selected' : '') + '>待確認付款</option><option value="paid"' + (o.status === 'paid' ? ' selected' : '') + '>已付款</option><option value="shipped"' + (o.status === 'shipped' ? ' selected' : '') + '>已出貨</option><option value="delivered"' + (o.status === 'delivered' ? ' selected' : '') + '>已送達</option><option value="refunded"' + (o.status === 'refunded' ? ' selected' : '') + '>已退款</option></select></td>';
             var actionBtns = '<button class="btn btn-secondary btn-small" onclick="openOrderDetail(' + o.id + ')">詳情</button> ';
             actionBtns += '<button class="btn btn-secondary btn-small" onclick="downloadOrderPDFById(' + o.id + ')">PDF</button> ';
             actionBtns += '<button class="btn btn-secondary btn-small" onclick="sendReceiptEmail(' + o.id + ')">發收據</button> ';
             actionBtns += '<button class="btn btn-secondary btn-small" onclick="copyOrderDetail(' + o.id + ')">複製轉發</button> ';
             if (o.status === 'unpaid') { actionBtns += '<button class="btn btn-primary btn-small" onclick="createStripePayment(' + o.id + ')">收款</button> '; }
             if (o.status === 'pending_payment') { actionBtns += '<button class="btn btn-success btn-small" onclick="markOrderPaid(' + o.id + ')">核對付款</button> '; }
-            if ((o.status === 'paid' || o.status === 'shipped') && !o.refund_status) { actionBtns += '<button class="btn btn-danger btn-small" onclick="showRefundForm(' + o.id + ')">退款</button> '; }
+            if ((o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered') && !o.refund_status) { actionBtns += '<button class="btn btn-danger btn-small" onclick="showRefundForm(' + o.id + ')">退款</button> '; }
             h += '<td><div class="btn-group">' + actionBtns + '</div></td></tr>';
         }
         h += '</tbody></table>';
@@ -6685,6 +6686,13 @@ function setShippingScope(v) {
                 var pdfBase64 = '';
                 try { pdfBase64 = await generateOrderPdfBase64({ shopName: globalShopInfo.name, shopLogo: globalShopInfo.logo, shopPhone: globalShopInfo.phone, shopAddress: globalShopInfo.address, shopEmail: globalShopInfo.email, orderCode: order.order_code, createdAt: order.created_at, deliveryDate: order.delivery_date, deliveryTime: order.delivery_time_slot, deliveryArea: order.delivery_area, customerName: order.customer_name, customerEmail: order.customer_email, customerPhone: order.customer_phone, recipientName: order.recipient_name, recipientPhone: order.recipient_phone, address: order.recipient_address, items: order.items, productNames: order.product_names, productImages: order.product_images, subtotal: order.subtotal, deliveryFee: order.delivery_fee, total: order.total_amount, discountAmount: order.discount_amount, cardMessage: order.card_message, remarks: order.remarks, status: '已出貨', paymentStatus: '已付款', paymentMethod: order.payment_method }); } catch (pdfErr) { console.warn('生成PDF失敗:', pdfErr); }
                 try { await fetch('/send-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: order.customer_email, subject: '出貨通知 - ' + order.order_code, html: emailHtml, attachments: pdfBase64 ? [{ filename: 'Order-' + order.order_code + '.pdf', content: pdfBase64 }] : [] }) }); showToast('出貨通知已發送'); } catch (e) { showToast('狀態已更新'); }
+            } else { showToast('狀態已更新'); }
+        } else if (status === 'delivered') {
+            var delOrder = null;
+            for (var di = 0; di < allOrders.length; di++) { if (allOrders[di].id === id) { delOrder = allOrders[di]; break; } }
+            if (delOrder && delOrder.customer_email) {
+                var delHtml = buildOrderEmailHtml({ title: '送達通知', message: '您的花禮已送達！如有送貨現場照片（送貨憑證），可於訂單詳情頁查看。', orderCode: delOrder.order_code, status: '已送達', deliveryDate: delOrder.delivery_date, deliveryTime: delOrder.delivery_time_slot, deliveryArea: delOrder.delivery_area, customerName: delOrder.customer_name, customerEmail: delOrder.customer_email, customerPhone: delOrder.customer_phone, recipientName: delOrder.recipient_name, recipientPhone: delOrder.recipient_phone, address: delOrder.recipient_address, items: delOrder.items, productNames: delOrder.product_names, productImages: delOrder.product_images, subtotal: delOrder.subtotal, deliveryFee: delOrder.delivery_fee, total: delOrder.total_amount, cardMessage: delOrder.card_message, remarks: delOrder.remarks });
+                try { await fetch('/send-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: delOrder.customer_email, subject: '送達通知 - ' + delOrder.order_code, html: delHtml }) }); showToast('送達通知已發送'); } catch (e) { showToast('狀態已更新（通知發送失敗）'); }
             } else { showToast('狀態已更新'); }
         } else { showToast('狀態已更新'); }
     }
@@ -6800,7 +6808,7 @@ function setShippingScope(v) {
         h += '<div style="margin-bottom:15px;"><label style="display:block;font-size:17px;font-weight:bold;margin-bottom:8px;color:#1a1a1a;">心意卡內容</label><textarea id="mCardMessage" style="width:100%;padding:14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;min-height:90px;font-weight:600;color:#1a1a1a;" placeholder="輸入心意卡賀詞"></textarea></div>';
         h += '<div style="margin-bottom:15px;"><label style="display:block;font-size:17px;font-weight:bold;margin-bottom:8px;color:#1a1a1a;">特別事項 / 備註</label><textarea id="mRemarks" style="width:100%;padding:14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;min-height:90px;font-weight:600;color:#1a1a1a;" placeholder="輸入特別要求或備註"></textarea></div>';
         h += '<div style="margin-bottom:15px;"><label style="display:block;font-size:17px;font-weight:bold;margin-bottom:8px;color:#1a1a1a;">付款方式</label><select id="mPaymentMethod" style="width:100%;padding:14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-weight:600;color:#1a1a1a;"><option value="">未選擇</option><option value="fps">轉數快 FPS</option><option value="card">信用卡 / Apple Pay</option><option value="cash">現金</option><option value="bank">銀行轉賬</option></select></div>';
-        h += '<div style="margin-bottom:5px;"><label style="display:block;font-size:17px;font-weight:bold;margin-bottom:8px;color:#1a1a1a;">訂單狀態</label><select id="mOrderStatus" style="width:100%;padding:14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-weight:600;color:#1a1a1a;"><option value="unpaid">未付款</option><option value="pending_payment">待確認付款</option><option value="paid">已付款</option><option value="shipped">已出貨</option></select></div>';
+        h += '<div style="margin-bottom:5px;"><label style="display:block;font-size:17px;font-weight:bold;margin-bottom:8px;color:#1a1a1a;">訂單狀態</label><select id="mOrderStatus" style="width:100%;padding:14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-weight:600;color:#1a1a1a;"><option value="unpaid">未付款</option><option value="pending_payment">待確認付款</option><option value="paid">已付款</option><option value="shipped">已出貨</option><option value="delivered">已送達</option></select></div>';
         h += '</div>';
 
         // 底部保存按鈕
@@ -7096,13 +7104,13 @@ function setShippingScope(v) {
                 '<span style="font-size:24px;">📧</span><span style="font-size:18px;font-weight:600;">發送收據到郵箱</span></div>' +
                 '<div onclick="archiveOrder()" style="display:flex;align-items:center;gap:15px;padding:15px 10px;cursor:pointer;border-radius:8px;" onmouseover="this.style.background=\'#f5f5f5\'" onmouseout="this.style.background=\'transparent\'">' +
                 '<span style="font-size:24px;">📦</span><span style="font-size:18px;font-weight:600;">封存訂單</span></div>' +
-                (((o.status === 'paid' || o.status === 'shipped') && !o.refund_status) ?
+                (((o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered') && !o.refund_status) ?
                 '<div onclick="showRefundForm(' + o.id + ');document.getElementById(\'mobileOrderActions\').style.display=\'none\'" style="display:flex;align-items:center;gap:15px;padding:15px 10px;cursor:pointer;border-radius:8px;" onmouseover="this.style.background=\'#f5f5f5\'" onmouseout="this.style.background=\'transparent\'">' +
                 '<span style="font-size:24px;">💳</span><span style="font-size:18px;font-weight:600;color:#c0392b;">退款</span></div>' : '') +
                 '</div></div></div>';
         } else {
             // 電腦端：按鈕放在黑色背景上
-            v.innerHTML = '<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:0;padding:15px 20px;background:#1a1a1a;border-radius:10px 10px 0 0;"><button onclick="closeOrderDetail()" style="padding:10px 20px;background:white;color:#1a1a1a;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">返回列表</button><button onclick="downloadOrderPDF()" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">下載 PDF</button><button onclick="sendReceiptEmail(' + o.id + ')" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">發送收據</button><button onclick="copyOrderDetail(' + o.id + ')" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">複製轉發</button>' + (((o.status === 'paid' || o.status === 'shipped') && !o.refund_status) ? '<button onclick="showRefundForm(' + o.id + ')" style="padding:10px 20px;background:#c0392b;color:white;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">退款</button>' : '') + '</div>';
+            v.innerHTML = '<div style="display:flex;justify-content:flex-end;gap:10px;margin-bottom:0;padding:15px 20px;background:#1a1a1a;border-radius:10px 10px 0 0;"><button onclick="closeOrderDetail()" style="padding:10px 20px;background:white;color:#1a1a1a;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">返回列表</button><button onclick="downloadOrderPDF()" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">下載 PDF</button><button onclick="sendReceiptEmail(' + o.id + ')" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">發送收據</button><button onclick="copyOrderDetail(' + o.id + ')" style="padding:10px 20px;background:#333;color:white;border:1px solid #555;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">複製轉發</button>' + (((o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered') && !o.refund_status) ? '<button onclick="showRefundForm(' + o.id + ')" style="padding:10px 20px;background:#c0392b;color:white;border:none;border-radius:5px;font-size:14px;font-weight:600;cursor:pointer;">退款</button>' : '') + '</div>';
         }
         v.innerHTML += '<div class="form-container" style="max-width:100%;padding-top:0;background:transparent;box-shadow:none;"><input type="hidden" id="orderDetailId" value="' + o.id + '">';
         // 店鋪資料（居中顯示）
@@ -7116,13 +7124,24 @@ function setShippingScope(v) {
         // 訂單狀態選擇器（手機 / 電腦端詳情頁統一可改）
         var statusOptions = [
             ['unpaid', '未付款'], ['pending_payment', '待確認付款'], ['paid', '已付款'],
-            ['shipped', '已出貨'], ['refunded', '已退款']
+            ['shipped', '已出貨'], ['delivered', '已送達'], ['refunded', '已退款']
         ];
         var statusOptionsHtml = '';
         for (var so = 0; so < statusOptions.length; so++) {
             statusOptionsHtml += '<option value="' + statusOptions[so][0] + '"' + (o.status === statusOptions[so][0] ? ' selected' : '') + '>' + statusOptions[so][1] + '</option>';
         }
         v.innerHTML += '<div class="form-group"><label class="form-label">訂單狀態</label><select id="detailOrderStatus" onchange="changeDetailOrderStatus(' + o.id + ', this.value)" style="width:100%;padding:12px 14px;font-size:17px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box;font-weight:600;color:#1a1a1a;">' + statusOptionsHtml + '</select></div>';
+        // 送貨憑證（僅「已送達」狀態可上傳／查看）
+        if (o.status === 'delivered') {
+            v.innerHTML += '<div class="form-group" id="deliveryProofBlock" style="background:#fafafa;border:1px solid #eee;border-radius:10px;padding:15px;margin-bottom:15px;">' +
+                '<label class="form-label" style="font-weight:700;margin-bottom:10px;">送貨憑證（送達照片）</label>' +
+                '<div id="deliveryProofList"></div>' +
+                '<div style="margin-top:10px;">' +
+                '<input type="file" id="deliveryProofInput" accept="image/*" multiple style="display:none;" onchange="handleDeliveryProofUpload(this.files)">' +
+                '<button type="button" class="btn btn-secondary btn-small" onclick="document.getElementById(\'deliveryProofInput\').click()">＋ 上傳送達照片</button>' +
+                '<div style="font-size:12px;color:#999;margin-top:6px;">可上傳多張，每張可填一句備註；照片於客人端保留 48 小時，後台永久留檔。</div>' +
+                '</div></div>';
+        }
         v.innerHTML += '<div class="form-row"><div class="form-group"><label class="form-label">訂單編號</label><input class="form-input" id="detailOrderCode" value="' + o.order_code + '"></div><div class="form-group"><label class="form-label">送貨日期</label><input type="date" class="form-input" id="detailDeliveryDate" value="' + (o.delivery_date || '') + '"></div></div>';
         v.innerHTML += '<div class="form-row"><div class="form-group"><label class="form-label">訂購人姓名</label><input class="form-input" id="detailCustomerName" value="' + (o.customer_name || o.recipient_name || '') + '"></div><div class="form-group"><label class="form-label">訂購人電話</label><input class="form-input" id="detailCustomerPhone" value="' + (o.customer_phone || o.recipient_phone || '') + '"></div></div>';
         v.innerHTML += '<div class="form-group"><label class="form-label">訂購人 Email</label><input class="form-input" id="detailCustomerEmail" value="' + (o.customer_email || '') + '"></div>';
@@ -7176,9 +7195,104 @@ function setShippingScope(v) {
                 (o.refund_note ? '退款備註：' + o.refund_note + '<br>' : '') +
                 '</div></div>';
         }
+        renderDeliveryProof();
         v.innerHTML += '<div class="form-actions"><button class="btn btn-primary" onclick="saveOrderDetail()">保存修改</button></div></div>';
     }
-    function closeOrderDetail() { 
+
+    // ===== 送貨憑證（送達照片）=====
+    function escProof(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function parseDeliveryPhotos(order) {
+        var p = order && order.delivery_photos;
+        if (!p) return [];
+        if (Array.isArray(p)) return p;
+        try { var parsed = JSON.parse(p); return Array.isArray(parsed) ? parsed : []; } catch (e) { return []; }
+    }
+    function getDeliveryPhotos() { return parseDeliveryPhotos(currentOrderDetail); }
+    async function saveDeliveryPhotos(arr) {
+        if (!currentOrderDetail) return;
+        var upd = await supabaseClient.from('orders').update({ delivery_photos: arr, updated_at: new Date().toISOString() }).eq('id', currentOrderDetail.id);
+        if (upd.error) { showToast('保存憑證失敗：' + upd.error.message); throw upd.error; }
+        currentOrderDetail.delivery_photos = arr;
+        for (var i = 0; i < allOrders.length; i++) { if (allOrders[i].id === currentOrderDetail.id) { allOrders[i].delivery_photos = arr; break; } }
+    }
+    function renderDeliveryProof() {
+        var list = document.getElementById('deliveryProofList');
+        if (!list) return;
+        var photos = getDeliveryPhotos();
+        if (!photos.length) { list.innerHTML = '<div style="font-size:13px;color:#999;padding:6px 0;">尚無送達照片，請上傳送貨現場留證。</div>'; return; }
+        var h = '';
+        for (var i = 0; i < photos.length; i++) {
+            var ph = photos[i];
+            var safeUrl = String(ph.url || '').replace(/'/g, "\\'");
+            var timeStr = (ph.uploaded_at || '').replace('T', ' ').slice(0, 19);
+            h += '<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee;">' +
+                '<img src="' + escProof(ph.url) + '" onclick="openLightbox(\'' + safeUrl + '\')" style="width:96px;height:96px;object-fit:cover;border-radius:8px;cursor:zoom-in;flex-shrink:0;border:1px solid #ddd;">' +
+                '<div style="flex:1;min-width:0;">' +
+                '<input class="form-input" style="width:100%;padding:8px 10px;font-size:14px;border:1px solid #ddd;border-radius:6px;box-sizing:border-box;" placeholder="備註（如：已放門口）" value="' + escProof(ph.note || '') + '" onchange="updateDeliveryNote(' + i + ', this.value)">' +
+                '<div style="font-size:12px;color:#999;margin-top:5px;">' + (timeStr || '') + '</div>' +
+                '</div>' +
+                '<button type="button" class="btn btn-danger btn-small" style="flex-shrink:0;" onclick="removeDeliveryPhoto(' + i + ')">刪除</button>' +
+                '</div>';
+        }
+        list.innerHTML = h;
+    }
+    function compressProofImage(file, maxDim) {
+        return new Promise(function (resolve) {
+            var img = new Image();
+            var url = URL.createObjectURL(file);
+            img.onload = function () {
+                URL.revokeObjectURL(url);
+                var w = img.width, h = img.height;
+                var scale = Math.min(1, maxDim / Math.max(w, h));
+                var nw = Math.round(w * scale), nh = Math.round(h * scale);
+                var canvas = document.createElement('canvas'); canvas.width = nw; canvas.height = nh;
+                var ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, nw, nh);
+                canvas.toBlob(function (blob) { resolve(blob || file); }, 'image/jpeg', 0.85);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+            img.src = url;
+        });
+    }
+    async function handleDeliveryProofUpload(files) {
+        if (!files || !files.length) return;
+        if (!currentOrderDetail) return;
+        var photos = getDeliveryPhotos();
+        for (var i = 0; i < files.length; i++) {
+            var blob = await compressProofImage(files[i], 1200);
+            var fd = new FormData();
+            fd.append('file', blob, 'proof-' + Date.now() + '.jpg');
+            try {
+                var res = await fetch('/r2-upload', { method: 'POST', body: fd });
+                var data = await res.json();
+                if (data.url) {
+                    photos.push({ url: data.url, note: '', uploaded_at: new Date().toISOString() });
+                } else { showToast('照片上傳失敗：' + (data.error || '未知錯誤')); }
+            } catch (err) { showToast('照片上傳失敗：' + err.message); }
+        }
+        try {
+            await saveDeliveryPhotos(photos);
+            renderDeliveryProof();
+            showToast('送達照片已上傳');
+        } catch (e) { /* 錯誤提示已在 saveDeliveryPhotos 內 */ }
+        var input = document.getElementById('deliveryProofInput'); if (input) input.value = '';
+    }
+    async function updateDeliveryNote(idx, val) {
+        var photos = getDeliveryPhotos();
+        if (!photos[idx]) return;
+        photos[idx].note = val;
+        try { await saveDeliveryPhotos(photos); } catch (e) {}
+    }
+    async function removeDeliveryPhoto(idx) {
+        if (!confirm('確定刪除這張送達照片？')) return;
+        var photos = getDeliveryPhotos();
+        photos.splice(idx, 1);
+        try {
+            await saveDeliveryPhotos(photos);
+            renderDeliveryProof();
+            showToast('已刪除');
+        } catch (e) {}
+    }
+    function closeOrderDetail() {
         var v = document.getElementById('orderDetailView');
         if (v) {
             v.style.display = 'none';
@@ -7370,6 +7484,7 @@ function setShippingScope(v) {
             'pending_payment': '待付款',
             'paid': '已付款',
             'shipped': '已付款',
+            'delivered': '已付款',
             'archived': '已付款',
             'cancelled': '已取消'
         };

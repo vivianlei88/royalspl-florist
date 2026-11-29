@@ -34,6 +34,7 @@
         .status-unpaid { background: #fdecea; color: #c0392b; }
         .status-paid { background: #e8f5e9; color: #27ae60; }
         .status-shipped { background: #e3f2fd; color: #2980b9; }
+        .status-delivered { background: #e6f4ea; color: #1e7e34; }
         .status-cancelled { background: #f5f5f5; color: #999; }
         .order-actions { display: flex; gap: 10px; justify-content: flex-end; }
         .btn-detail { padding: 8px 16px; border: 1px solid #1A1A1A; border-radius: 5px; color: #1A1A1A; text-decoration: none; font-size: 13px; background: transparent; cursor: pointer; }
@@ -247,7 +248,7 @@
         function renderOrders(orders) {
             const container = document.getElementById('ordersList');
             if (!orders.length) { container.innerHTML = '<p style="text-align:center;padding:40px;">尚無訂單</p>'; return; }
-            const statusMap = { unpaid: '未Payment', pending_payment: '待ConfirmPayment', paid: 'AlreadyPayment', shipped: 'Already出貨', cancelled: 'Cancelled' };
+            const statusMap = { unpaid: '未Payment', pending_payment: '待ConfirmPayment', paid: 'AlreadyPayment', shipped: 'Already出貨', delivered: 'Delivered', cancelled: 'Cancelled' };
             let html = '';
             orders.forEach(order => {
                 // International delivery orders show in USD; local orders follow the page currency
