@@ -56,7 +56,7 @@ async function collectInUse() {
     ['addons', 'image_url'],
     ['blog_posts', 'image_url,content,content_en'],
     ['categories', 'image_url'],
-    ['orders', 'product_images,items,fps_screenshot'],
+    ['orders', 'product_images,items,fps_screenshot,delivery_photos'],
   ];
   for (const [table, cols] of tables) {
     try {
