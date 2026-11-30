@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS chat_sessions (
     visitor_country TEXT,
     visitor_region TEXT,
     current_page TEXT,
+    customer_email TEXT,
+    customer_name TEXT,
     last_message_at TIMESTAMPTZ DEFAULT NOW(),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     admin_replied BOOLEAN DEFAULT false

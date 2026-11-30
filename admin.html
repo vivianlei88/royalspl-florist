@@ -586,6 +586,7 @@
             <div class="sidebar-item" data-page="orders" onclick="switchPage('orders')">訂單管理</div>
             <div class="sidebar-item" data-page="members" onclick="switchPage('members')">會員管理</div>
             <div class="sidebar-item" data-page="visitors" onclick="switchPage('visitors')">在線訪客</div>
+            <div class="sidebar-item" data-page="chatlog" onclick="switchPage('chatlog')">客服對話記錄</div>
             <div class="sidebar-group" id="contentMenuGroup" onmouseenter="showContentMenu()" onmouseleave="hideContentMenu()">
                 <div class="sidebar-item sidebar-group-header">
                     <span>文案內容</span>
@@ -3461,6 +3462,7 @@ staticPages.forEach(page => {
         else if (page === 'inbox') { renderInboxPage(c); }
         else if (page === 'members') { renderMembersPage(c); }
         else if (page === 'visitors') { renderVisitorsPage(c); }
+        else if (page === 'chatlog') { renderChatLogPage(c); }
         else if (page === 'template') { renderTemplatePage(c); }
         else if (page === 'aichat') { renderAIChatPage(c); }
         else if (page === 'admins') { renderAdminsPage(c); }
@@ -3975,6 +3977,196 @@ staticPages.forEach(page => {
         showToast('已刷新');
     }
 
+    // ==================== 客服對話記錄 ====================
+    var chatLogFilter = { range: 'today', status: 'all' };
+    var chatLogSessions = [];
+    var chatLogMessages = {};
+
+    function escLog(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function renderChatLogPage(c) {
+        c.innerHTML = '<div class="page-header"><h2 class="page-title">客服對話記錄</h2><div class="btn-group"><button class="btn btn-secondary" onclick="loadChatLog()">刷新</button></div></div>' +
+            '<div style="display:flex;gap:15px;flex-wrap:wrap;align-items:center;margin-bottom:15px;">' +
+            '<label style="font-size:14px;font-weight:600;">日期 <select id="chatlogRange" onchange="chatLogFilter.range=this.value;loadChatLog()" style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px;"><option value="today">今天</option><option value="7">近7天</option><option value="30">近30天</option><option value="all">全部</option></select></label>' +
+            '<label style="font-size:14px;font-weight:600;">狀態 <select id="chatlogStatus" onchange="chatLogFilter.status=this.value;loadChatLog()" style="padding:8px 12px;border:1px solid #ddd;border-radius:6px;font-size:14px;"><option value="all">全部</option><option value="unread">有未讀</option><option value="human">已人工回覆</option><option value="ai">僅AI接待</option></select></label>' +
+            '</div>' +
+            '<div id="chatlogStats" style="display:flex;gap:15px;margin-bottom:20px;flex-wrap:wrap;"></div>' +
+            '<div id="chatlogTable"></div>';
+        loadChatLog();
+    }
+
+    function chatLogDisplayName(s) {
+        if (s.customer_name) return s.customer_name + (s.customer_email ? ' <' + s.customer_email + '>' : '');
+        if (s.customer_email) return s.customer_email;
+        return '訪客 ' + (s.session_id.substring(5, 13) || s.session_id);
+    }
+
+    function chatLogHasAdmin(ms) { return ms.some(function(m) { return m.sender_type === 'admin'; }); }
+    function chatLogUnreadCount(ms) { return ms.filter(function(m) { return m.sender_type === 'visitor' && !m.is_read; }).length; }
+
+    async function loadChatLog() {
+        var statsEl = document.getElementById('chatlogStats');
+        var tableEl = document.getElementById('chatlogTable');
+        if (!tableEl) return;
+        tableEl.innerHTML = '<div class="empty-state">加載中...</div>';
+        try {
+            var sessRes = await supabaseClient.from('chat_sessions').select('*').order('last_message_at', { ascending: false }).limit(200);
+            var sessions = sessRes.data || [];
+
+            var range = chatLogFilter.range;
+            var now = Date.now();
+            function inRange(ts) {
+                if (!ts) return false;
+                var t = new Date(ts).getTime();
+                if (range === 'all') return true;
+                if (range === 'today') { var d = new Date(); d.setHours(0, 0, 0, 0); return t >= d.getTime(); }
+                var days = parseInt(range, 10);
+                return now - t < days * 86400000;
+            }
+            sessions = sessions.filter(function(s) { return inRange(s.last_message_at || s.created_at); });
+
+            chatLogMessages = {};
+            if (sessions.length) {
+                var ids = sessions.map(function(s) { return s.session_id; });
+                var msgRes = await supabaseClient.from('chat_messages').select('*').in('session_id', ids).order('created_at', { ascending: true });
+                var msgs = msgRes.data || [];
+                msgs.forEach(function(m) { (chatLogMessages[m.session_id] = chatLogMessages[m.session_id] || []).push(m); });
+            }
+
+            var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+            var todaySessions = 0, todayMsgCount = 0, unreadSessions = 0;
+            sessions.forEach(function(s) {
+                var ms = chatLogMessages[s.session_id] || [];
+                var isToday = new Date(s.last_message_at || s.created_at) >= todayStart;
+                if (isToday) { todaySessions++; todayMsgCount += ms.length; }
+                if (chatLogUnreadCount(ms) > 0) unreadSessions++;
+            });
+
+            var status = chatLogFilter.status;
+            sessions = sessions.filter(function(s) {
+                var ms = chatLogMessages[s.session_id] || [];
+                if (status === 'human') return chatLogHasAdmin(ms);
+                if (status === 'ai') return !chatLogHasAdmin(ms);
+                if (status === 'unread') return chatLogUnreadCount(ms) > 0;
+                return true;
+            });
+            chatLogSessions = sessions;
+
+            if (statsEl) {
+                statsEl.innerHTML =
+                    '<div style="flex:1;min-width:140px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;padding:18px;border-radius:10px;"><div style="font-size:13px;opacity:0.9;">今日會話</div><div style="font-size:30px;font-weight:700;margin-top:5px;">' + todaySessions + '</div></div>' +
+                    '<div style="flex:1;min-width:140px;background:linear-gradient(135deg,#4facfe,#00f2fe);color:white;padding:18px;border-radius:10px;"><div style="font-size:13px;opacity:0.9;">今日消息</div><div style="font-size:30px;font-weight:700;margin-top:5px;">' + todayMsgCount + '</div></div>' +
+                    '<div style="flex:1;min-width:140px;background:linear-gradient(135deg,#f093fb,#f5576c);color:white;padding:18px;border-radius:10px;"><div style="font-size:13px;opacity:0.9;">有未讀會話</div><div style="font-size:30px;font-weight:700;margin-top:5px;">' + unreadSessions + '</div></div>' +
+                    '<div style="flex:1;min-width:140px;background:linear-gradient(135deg,#43e97b,#38f9d7);color:white;padding:18px;border-radius:10px;"><div style="font-size:13px;opacity:0.9;">當前列表</div><div style="font-size:30px;font-weight:700;margin-top:5px;">' + sessions.length + '</div></div>';
+            }
+
+            if (!sessions.length) {
+                tableEl.innerHTML = '<div class="empty-state">暫無符合條件嘅對話記錄</div>';
+                return;
+            }
+
+            var h = '<table class="data-table" style="table-layout:fixed;width:100%;"><thead><tr>' +
+                '<th style="width:15%;">客人</th><th style="width:11%;">時間</th><th style="width:22%;">來源頁面</th><th style="width:7%;">訊息</th><th style="width:26%;">最後一條訪客問題</th><th style="width:10%;">狀態</th><th style="width:9%;">操作</th>' +
+                '</tr></thead><tbody>';
+
+            sessions.forEach(function(s) {
+                var ms = chatLogMessages[s.session_id] || [];
+                var lastVisitor = null;
+                for (var i = ms.length - 1; i >= 0; i--) { if (ms[i].sender_type === 'visitor') { lastVisitor = ms[i]; break; } }
+                var hasAdmin = chatLogHasAdmin(ms);
+                var unread = chatLogUnreadCount(ms);
+                var pageRaw = s.current_page || '未知頁面';
+                var pageMain = pageRaw.split(' | ')[0] || pageRaw;
+                var badge = hasAdmin
+                    ? '<span style="background:#2563eb;color:white;padding:3px 8px;border-radius:10px;font-size:11px;">已人工回覆</span>'
+                    : (ms.some(function(m) { return m.sender_type === 'ai'; }) ? '<span style="background:#e8f5e9;color:#2d5016;padding:3px 8px;border-radius:10px;font-size:11px;">AI接待</span>' : '<span style="background:#f5f5f5;color:#999;padding:3px 8px;border-radius:10px;font-size:11px;">訪客留言</span>');
+                var unreadBadge = unread > 0 ? ' <span style="background:#ff4444;color:white;font-size:10px;padding:2px 6px;border-radius:10px;">' + unread + '未讀</span>' : '';
+                var question = lastVisitor ? (lastVisitor.content || '').substring(0, 40) : '—';
+
+                h += '<tr>' +
+                    '<td style="word-break:break-word;font-weight:600;font-size:13px;">' + escLog(chatLogDisplayName(s)) + unreadBadge + '</td>' +
+                    '<td style="white-space:nowrap;font-size:12px;color:#666;">' + formatNotificationTime(s.last_message_at || s.created_at) + '</td>' +
+                    '<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#667eea;" title="' + escLog(pageRaw) + '">' + escLog(pageMain.substring(0, 24)) + '</td>' +
+                    '<td style="text-align:center;">' + ms.length + '</td>' +
+                    '<td style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;" title="' + escLog(lastVisitor ? lastVisitor.content : '') + '">' + escLog(question) + '</td>' +
+                    '<td>' + badge + '</td>' +
+                    '<td><button class="btn btn-primary btn-small" onclick="openChatLogDetail(\'' + s.session_id + '\')">查看</button></td>' +
+                    '</tr>';
+            });
+            h += '</tbody></table>';
+            tableEl.innerHTML = h;
+        } catch (e) {
+            tableEl.innerHTML = '<div class="empty-state">加載失敗：' + escLog(e.message) + '</div>';
+        }
+    }
+
+    function closeChatLogDetail() {
+        var old = document.getElementById('chatlogModal');
+        if (old) old.remove();
+    }
+
+    function renderChatLogMessages(container, msgs) {
+        if (!msgs || !msgs.length) { container.innerHTML = '<div style="text-align:center;color:#999;padding:30px;">暫無消息</div>'; return; }
+        var html = '';
+        msgs.forEach(function(m) {
+            var isUser = m.sender_type === 'visitor';
+            var isAdmin = m.sender_type === 'admin';
+            var bgColor = isUser ? '#1A1A1A' : (isAdmin ? '#2563eb' : '#f0f0f0');
+            var textColor = isUser || isAdmin ? 'white' : '#333';
+            var align = isUser ? 'flex-end' : 'flex-start';
+            var label = isUser ? '訪客' : (isAdmin ? '管理員' : 'AI客服');
+            html += '<div style="display:flex;justify-content:' + align + ';margin-bottom:12px;">' +
+                '<div style="max-width:70%;">' +
+                '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + label + ' · ' + new Date(m.created_at).toLocaleString('zh-HK') + '</div>' +
+                '<div style="background:' + bgColor + ';color:' + textColor + ';padding:10px 15px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;">' + escLog(m.content || '').replace(/\n/g, '<br>') + '</div></div></div>';
+        });
+        container.innerHTML = html;
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function openChatLogDetail(sessionId) {
+        closeChatLogDetail();
+        var sess = null;
+        for (var i = 0; i < chatLogSessions.length; i++) { if (chatLogSessions[i].session_id === sessionId) { sess = chatLogSessions[i]; break; } }
+        var msgs = chatLogMessages[sessionId] || [];
+
+        var modal = document.createElement('div');
+        modal.id = 'chatlogModal';
+        var isMobile = window.innerWidth <= 768;
+        if (isMobile) {
+            modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:white;z-index:99999;display:flex;flex-direction:column;';
+            modal.innerHTML = '<div style="background:#1A1A1A;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;">' +
+                '<span style="font-size:18px;font-weight:700;">💬 對話詳情</span>' +
+                '<button onclick="closeChatLogDetail()" style="background:none;border:none;color:white;font-size:28px;cursor:pointer;line-height:1;padding:0 10px;">×</button></div>' +
+                '<div style="padding:12px;border-bottom:1px solid #eee;background:#f5f5f5;font-size:13px;" id="chatlogInfo"></div>' +
+                '<div id="chatlogMessages" style="flex:1;overflow-y:auto;padding:15px;background:#fafafa;"></div>';
+        } else {
+            modal.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:center;justify-content:center;';
+            modal.innerHTML = '<div style="background:white;border-radius:12px;width:90%;max-width:760px;height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.3);overflow:hidden;">' +
+                '<div style="background:#1A1A1A;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;">' +
+                '<span style="font-size:16px;font-weight:600;">💬 對話詳情</span>' +
+                '<button onclick="closeChatLogDetail()" style="background:none;border:none;color:white;font-size:24px;cursor:pointer;line-height:1;">×</button></div>' +
+                '<div style="padding:15px;border-bottom:1px solid #eee;background:#f5f5f5;font-size:13px;" id="chatlogInfo"></div>' +
+                '<div id="chatlogMessages" style="flex:1;overflow-y:auto;padding:20px;background:#fafafa;"></div></div>';
+            modal.onclick = function(e) { if (e.target === modal) closeChatLogDetail(); };
+        }
+        document.body.appendChild(modal);
+
+        var infoDiv = document.getElementById('chatlogInfo');
+        if (infoDiv) {
+            var infoName = sess ? chatLogDisplayName(sess) : sessionId;
+            var infoPage = sess ? (sess.current_page || '未知') : '';
+            infoDiv.innerHTML = '<div style="font-weight:600;">' + escLog(infoName) + '</div>' +
+                '<div style="color:#666;margin-top:3px;">' + escLog(infoPage.substring(0, 80)) + '</div>';
+        }
+        renderChatLogMessages(document.getElementById('chatlogMessages'), msgs);
+
+        // 標記該會話訪客消息為已讀
+        supabaseClient.from('chat_messages').update({ is_read: true }).eq('session_id', sessionId).eq('sender_type', 'visitor').then(function() {
+            loadChatLog();
+        }).catch(function() {});
+    }
+
     function contactVisitor(sessionId, ip, pageUrl) {
         // 如果沒有session_id，使用IP地址創建臨時會話
         if (!sessionId) {
@@ -4019,7 +4211,7 @@ staticPages.forEach(page => {
                 }
 
                 if (session) {
-                    loadChatSessionDetail(session.session_id);
+                    selectChatSession(session.session_id);
                     showToast('已連接到訪客會話');
                 }
             } catch (e) {

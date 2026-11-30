@@ -5,7 +5,7 @@
     let isHumanMode = false;
     let currentProduct = null;
     let pageContext = null; // 客人停留頁面上下文
-    let userInfo = { email: null, orders: [] };
+    let userInfo = { email: null, name: null, orders: [] };
     let chatSessionId = localStorage.getItem('royalspl_chat_session') || '';
     if (!chatSessionId) {
         chatSessionId = 'sess_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
@@ -55,6 +55,14 @@
                     body: JSON.stringify({ session_id: chatSessionId, current_page: currentPage })
                 });
             }
+            // 客人身份單獨寫入（新列未就緒時忽略，不影響會話與消息主流程）
+            if (userInfo.email || userInfo.name) {
+                await fetch(SUPABASE_URL + '/rest/v1/chat_sessions?session_id=eq.' + encodeURIComponent(chatSessionId), {
+                    method: 'PATCH',
+                    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_email: userInfo.email || null, customer_name: userInfo.name || null })
+                }).catch(function() {});
+            }
         } catch(e) { console.error('保存會話失敗:', e); }
     }
 
@@ -99,6 +107,8 @@
                 const { data: { user } } = await sb.auth.getUser();
                 if (user) {
                     userInfo.email = user.email;
+                    var meta = user.user_metadata || {};
+                    userInfo.name = meta.name || meta.full_name || meta.customer_name || meta.display_name || '';
                     // 查询用户最近订单
                     const { data: orders } = await sb.from('orders')
                         .select('id,order_code,status,total_amount,created_at')
