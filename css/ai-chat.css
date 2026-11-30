@@ -138,13 +138,19 @@
 }
 
 .ai-chat-transfer button {
-    background: none;
-    border: 1px solid #1A1A1A;
-    color: #1A1A1A;
+    background: #25D366;
+    border: 1px solid #25D366;
+    color: #FFFFFF;
     padding: 6px 15px;
     border-radius: 15px;
     font-size: 12px;
     cursor: pointer;
+}
+
+.ai-chat-transfer button:hover {
+    background: #128C7E;
+    border-color: #128C7E;
+    color: #FFFFFF;
 }
 
 /* 人工客服面板 */
