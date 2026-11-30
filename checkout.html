@@ -883,7 +883,7 @@
                     product_names: productNames,
                     product_images: productImages,
                     items: cart.map(item => ({
-                        productId: item.productId, name: item.name, nameEn: item.nameEn || '',
+                        productId: item.productId, name: item.name, nameEn: item.nameEn || '', lang: 'zh',
                         price: item.price, quantity: item.quantity, image: item.image || '', addons: item.addons || []
                     })),
                     remarks: orderExtra.remarks || '',
@@ -1382,6 +1382,7 @@
                         productId: item.productId,
                         name: item.name,
                         nameEn: item.nameEn || '',
+                        lang: 'zh',
                         price: item.price,
                         quantity: item.quantity,
                         image: item.image || '',
@@ -1586,6 +1587,7 @@
                         productId: item.productId,
                         name: item.name,
                         nameEn: item.nameEn || '',
+                        lang: 'zh',
                         price: item.price,
                         quantity: item.quantity,
                         image: item.image || '',
