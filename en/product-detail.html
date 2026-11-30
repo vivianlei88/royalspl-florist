@@ -814,6 +814,8 @@ function renderProductDetail(product) {
             return result;
         }
         var scentNotes = product.scent_notes_en || product.scent_notes || [];
+        var specSpectrum = (product.style_spectrum === null || product.style_spectrum === undefined || product.style_spectrum === '')
+            ? null : Math.max(0, Math.min(100, Number(product.style_spectrum)));
         var isInStock = product.stock === 'In Stock' || product.stock === '現貨';
         var stockClass = isInStock ? 'status-in-stock' : 'status-pre-order';
         var stockText = isInStock ? 'In Stock' : 'Pre-order ' + (product.delivery_days || 3) + ' days';
@@ -898,6 +900,18 @@ function renderProductDetail(product) {
         html += '<div class="spec-row"><span class="spec-label">Flowers<\/span><span class="spec-value">' + (product.specs_flowers_en || translateFlowers(product.specs_flowers) || 'N/A') + '<\/span><\/div>';
         html += '<div class="spec-row"><span class="spec-label">Origin<\/span><span class="spec-value">' + (product.specs_origin_en || translateOrigin(product.specs_origin) || 'N/A') + '<\/span><\/div>';
         html += '<div class="spec-row"><span class="spec-label">Specifications<\/span><span class="spec-value">' + (product.specs_size_en || translateSpecs(product.specs_size) || 'N/A') + '<\/span><\/div>';
+        if (specSpectrum !== null) {
+            html += '<div class="spec-row" style="display:block;"><span class="spec-label">Style Spectrum<\/span>' +
+                '<div style="display:flex;align-items:center;gap:10px;margin-top:10px;">' +
+                '<span style="font-size:12px;color:#8a857f;white-space:nowrap;">Romantic<\/span>' +
+                '<div style="position:relative;flex:1;height:4px;background:#e5e0da;border-radius:4px;">' +
+                '<div style="position:absolute;left:0;top:0;height:100%;width:' + specSpectrum + '%;background:#1A1A1A;border-radius:4px;"><\/div>' +
+                '<div style="position:absolute;left:' + specSpectrum + '%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:#1A1A1A;border-radius:50%;"><\/div>' +
+                '<\/div>' +
+                '<span style="font-size:12px;color:#8a857f;white-space:nowrap;">Elegant<\/span>' +
+                '<span style="font-size:14px;font-weight:700;min-width:26px;text-align:right;">' + specSpectrum + '<\/span>' +
+                '<\/div><\/div>';
+        }
         html += '<\/div>';
         
         html += '<div class="addon-section"><p class="addon-label">Featured Add-ons<\/p><div id="addonList"><\/div><\/div>';
