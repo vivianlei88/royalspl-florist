@@ -74,7 +74,7 @@ export async function onRequest() {
       priority: '0.6'
     });
     urls.push({
-      loc: `https://www.royalspl.shop/en/products?category=${cat}`,
+      loc: `https://www.royalspl.shop/en/products?category=${c.id}`,
       lastmod: lm,
       changefreq: 'weekly',
       priority: '0.6'
