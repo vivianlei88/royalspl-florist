@@ -107,6 +107,9 @@
         .data-table th:nth-child(6), .data-table td:nth-child(6) { width: 60px; text-align: center; }
         .data-table th:nth-child(7), .data-table td:nth-child(7) { width: 60px; text-align: center; }
         .data-table th:nth-child(8), .data-table td:nth-child(8) { width: 180px; }
+        /* 配件列表：覆盖全局固定列宽，各列平均分配 */
+        .data-table.addon-table th, .data-table.addon-table td { max-width: none; white-space: normal; }
+        .data-table.addon-table th:nth-child(n), .data-table.addon-table td:nth-child(n) { width: 20% !important; }
         .data-table tbody tr { cursor: pointer; }
         .data-table tbody tr:hover { background: #f5f0eb; }
         .product-name-cell { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
@@ -6115,11 +6118,10 @@ function setShippingScope(v) {
             var r = await supabaseClient.from('products').select('*').eq('is_active', true).contains('category_ids', [13]).order('id', { ascending: true });
             allAddons = r.data || [];
             if (!allAddons.length) { c.innerHTML = '<div class="empty-state">暫無配件</div>'; return; }
-            var h = '<table class="data-table"><thead><tr><th>圖片</th><th>名稱</th><th>價格</th><th>庫存</th><th>簡介</th><th>操作</th></tr></thead><tbody>';
+            var h = '<table class="data-table addon-table"><thead><tr><th>圖片</th><th>名稱</th><th>價格</th><th>庫存</th><th>操作</th></tr></thead><tbody>';
             for (var i = 0; i < allAddons.length; i++) {
                 var a = allAddons[i];
-                var ad = a;
-                h += '<tr><td>' + (a.image_url ? '<img class="product-img-lg" src="' + a.image_url + '">' : '無圖') + '</td><td><b>' + a.name_zh + '</b>' + (a.name_en ? '<br><small>' + a.name_en + '</small>' : '') + '</td><td>HK$' + a.price + '</td><td>' + a.stock + '</td><td style="max-width:220px;font-size:13px;color:#555;">' + (ad.description ? ad.description.slice(0, 60) + (ad.description.length > 60 ? '…' : '') : '<span style="color:#bbb;">—</span>') + '</td><td><button class="btn btn-secondary btn-small" onclick="showEditAddonFormById(' + a.id + ')">編輯</button> <button class="btn btn-danger btn-small" onclick="deleteAddon(' + a.id + ')">刪除</button></td></tr>';
+                h += '<tr><td>' + (a.image_url ? '<img class="product-img-lg" src="' + a.image_url + '">' : '無圖') + '</td><td><b>' + a.name_zh + '</b>' + (a.name_en ? '<br><small>' + a.name_en + '</small>' : '') + '</td><td>HK$' + a.price + '</td><td>' + a.stock + '</td><td><button class="btn btn-secondary btn-small" onclick="showEditAddonFormById(' + a.id + ')">編輯</button> <button class="btn btn-danger btn-small" onclick="deleteAddon(' + a.id + ')">刪除</button></td></tr>';
             }
             h += '</tbody></table>'; c.innerHTML = h;
         } catch (e) { c.innerHTML = '載入配件失敗'; }
