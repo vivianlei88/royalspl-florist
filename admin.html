@@ -2110,6 +2110,100 @@
         } catch (e) { alert('保存失敗: ' + e.message); }
     }
 
+    // ==================== EDM 營銷模板 ====================
+    var currentEdmTemplate = 'elegant';
+    var edmShop = {};
+    var EDM_TEMPLATES = [
+        {
+            key: 'elegant',
+            name: '典雅花語',
+            desc: '墨綠＋香檳金，適合新品上市、節日問候',
+            swatch: ['#2F4A3A', '#C9A86A', '#FAF6F0'],
+            theme: { pageBg: '#FAF6F0', headerBg: '#2F4A3A', headerColor: '#FFFFFF', subColor: 'rgba(255,255,255,0.75)', titleColor: '#3A2E26', bodyBg: '#FFFFFF', bodyColor: '#3D342C', accent: '#C9A86A', btnBg: '#2F4A3A', btnColor: '#FFFFFF', btnRadius: '6px', footerBg: '#F3EDE3', footerColor: '#8A7E6E', font: "Georgia, 'Times New Roman', serif" },
+            defaults: {
+                subject: '新品花束登場｜為重要的日子送上花藝心意',
+                content: '<p>尊敬的客人，您好：</p><p>RoyalSpl 團隊精選最新鮮花材，由設計師悉心搭配成一款款高雅花束，無論是生日、紀念日，還是純粹想傳達心意，都能找到合適的選擇。</p><p>每一款花藝皆按時令採摘，新鮮直送香港各區，亦支持全球寄送。</p>',
+                btnText: '瀏覽全部花束', btnUrl: '/products.html'
+            }
+        },
+        {
+            key: 'promo',
+            name: '繽紛優惠',
+            desc: '柔粉＋珊瑚紅，適合限時折扣、節日促銷',
+            swatch: ['#D9536B', '#F2B8C1', '#FDEFF1'],
+            theme: { pageBg: '#FDEFF1', headerBg: '#D9536B', headerColor: '#FFFFFF', subColor: 'rgba(255,255,255,0.85)', titleColor: '#B23A4B', bodyBg: '#FFFFFF', bodyColor: '#3D3333', accent: '#F2B8C1', btnBg: '#D9536B', btnColor: '#FFFFFF', btnRadius: '24px', footerBg: '#FBE7EA', footerColor: '#A97B82', font: "Arial, Helvetica, sans-serif" },
+            defaults: {
+                subject: '限時優惠｜精選花束低至 8 折起',
+                content: '<p>親愛的客人，專屬優惠來了！🌸</p><p>精選人氣花束現正限時優惠，由浪漫玫瑰到繡球抱抱桶，為你心愛的人送上一份驚喜。</p><p>優惠數量有限，售完即止，把握機會提早預訂。</p>',
+                btnText: '立即搶優惠', btnUrl: '/products.html'
+            }
+        },
+        {
+            key: 'fresh',
+            name: '清新自然',
+            desc: '鼠尾草綠＋留白，適合新作推薦、會員關懷',
+            swatch: ['#7C9885', '#B7CBB0', '#F4F7F1'],
+            theme: { pageBg: '#F4F7F1', headerBg: '#7C9885', headerColor: '#FFFFFF', subColor: 'rgba(255,255,255,0.8)', titleColor: '#2F4A3A', bodyBg: '#FFFFFF', bodyColor: '#33403A', accent: '#B7CBB0', btnBg: '#4F6F57', btnColor: '#FFFFFF', btnRadius: '6px', footerBg: '#EDF2EA', footerColor: '#7C8B7E', font: "Arial, Helvetica, sans-serif" },
+            defaults: {
+                subject: '日常花藝｜讓花香點綴你的生活',
+                content: '<p>您好：</p><p>在家中擺上一束新鮮花藝，不只能美化空間，更能為日常帶來柔和好心情。我們精選多款適合家居擺設的花束與永生花作品，簡約自然，點綴生活每一處。</p><p>歡迎瀏覽最新作品，找出屬於你的那一束。</p>',
+                btnText: '看看新作', btnUrl: '/products.html'
+            }
+        }
+    ];
+
+    function getEdmTemplate() {
+        for (var i = 0; i < EDM_TEMPLATES.length; i++) { if (EDM_TEMPLATES[i].key === currentEdmTemplate) return EDM_TEMPLATES[i]; }
+        return EDM_TEMPLATES[0];
+    }
+
+    function buildEdmShell(tpl, shop, subject, contentHtml, btnText, btnUrl) {
+        var th = tpl.theme;
+        shop = shop || {};
+        var btnHtml = '';
+        if (btnText && btnUrl) {
+            btnHtml = '<div style="text-align:center;margin:25px 0;"><a href="' + btnUrl + '" style="display:inline-block;padding:14px 38px;background:' + th.btnBg + ';color:' + th.btnColor + ';text-decoration:none;border-radius:' + th.btnRadius + ';font-size:16px;font-weight:600;">' + btnText + '<\/a><\/div>';
+        }
+        var logo = shop.shop_logo ? '<img src="' + shop.shop_logo + '" style="max-height:56px;margin-bottom:12px;">' : '';
+        var contact = [shop.shop_phone, shop.shop_email].filter(Boolean).join(' | ');
+        var shopName = shop.shop_name || 'RoyalSpl Florist';
+        return '<div style="max-width:600px;margin:0 auto;background:' + th.pageBg + ';font-family:' + th.font + ';">' +
+            '<div style="background:' + th.headerBg + ';color:' + th.headerColor + ';padding:32px 24px;text-align:center;">' + logo +
+                '<div style="font-size:24px;font-weight:600;margin:0;">' + shopName + '<\/div>' +
+                (contact ? '<div style="font-size:13px;color:' + th.subColor + ';margin-top:8px;">' + contact + '<\/div>' : '') +
+            '<\/div>' +
+            '<div style="background:' + th.bodyBg + ';padding:30px 25px;">' +
+                '<h1 style="font-size:22px;color:' + th.titleColor + ';margin:0 0 18px 0;line-height:1.4;">' + subject + '<\/h1>' +
+                '<div style="font-size:15px;line-height:1.8;color:' + th.bodyColor + ';">' + contentHtml + '<\/div>' +
+                btnHtml +
+            '<\/div>' +
+            '<div style="background:' + th.footerBg + ';padding:20px;text-align:center;font-size:12px;color:' + th.footerColor + ';line-height:1.6;">' +
+                (shop.shop_address ? '<div>' + shop.shop_address + '<\/div>' : '') +
+                '<div style="margin-top:8px;">© 2026 ' + shopName + '. All rights reserved.<\/div>' +
+                '<div style="margin-top:5px;"><a href="https://www.royalspl.shop" style="color:' + th.footerColor + ';">www.royalspl.shop<\/a><\/div>' +
+            '<\/div><\/div>';
+    }
+
+    function selectEdmTemplate(key, applySample) {
+        currentEdmTemplate = key;
+        var tpl = getEdmTemplate();
+        var cards = document.querySelectorAll('.edm-tpl-card');
+        cards.forEach(function(card) {
+            var active = card.getAttribute('data-tpl') === key;
+            card.style.borderColor = active ? '#1A1A1A' : '#ddd';
+            card.style.background = active ? '#f5f0eb' : 'white';
+            card.style.fontWeight = active ? '600' : '400';
+        });
+        if (applySample !== false && tpl.defaults) {
+            var sub = document.getElementById('edmSubject');
+            if (sub) sub.value = tpl.defaults.subject;
+            setEdmContent(tpl.defaults.content);
+            var bt = document.getElementById('edmButtonText'); if (bt) bt.value = tpl.defaults.btnText;
+            var bu = document.getElementById('edmButtonUrl'); if (bu) bu.value = tpl.defaults.btnUrl;
+        }
+        updateEDMPreview();
+    }
+
     // ==================== 郵件營銷 EDM ====================
     async function renderEDMPage(c) {
         let shop = {};
@@ -2117,11 +2211,23 @@
             var r = await supabaseClient.from('shop_settings').select('*').limit(1);
             if (r.data && r.data.length > 0) shop = r.data[0];
         } catch(e) {}
-        
+        edmShop = shop;
+
         c.innerHTML = '<div class="page-header"><h2 class="page-title">郵件營銷 EDM</h2><button class="btn btn-primary" onclick="sendEDM()">發送郵件</button></div>';
         c.innerHTML += '<div style="display:grid;grid-template-columns:1fr 400px;gap:20px;">';
         // 左邊：編輯區
         c.innerHTML += '<div style="background:white;border-radius:8px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.05);">';
+        var tplCards = EDM_TEMPLATES.map(function(t) {
+            var active = t.key === currentEdmTemplate;
+            var sw = t.swatch.map(function(col) { return '<span style="display:inline-block;width:18px;height:18px;border-radius:4px;background:' + col + ';border:1px solid rgba(0,0,0,0.08);"></span>'; }).join('');
+            return '<div class="edm-tpl-card" data-tpl="' + t.key + '" onclick="selectEdmTemplate(\'' + t.key + '\')" style="cursor:pointer;border:2px solid ' + (active ? '#1A1A1A' : '#ddd') + ';background:' + (active ? '#f5f0eb' : 'white') + ';border-radius:8px;padding:12px;">' +
+                '<div style="display:flex;gap:5px;margin-bottom:8px;">' + sw + '</div>' +
+                '<div style="font-size:14px;font-weight:' + (active ? '600' : '400') + ';">' + t.name + '</div>' +
+                '<div style="font-size:12px;color:#888;margin-top:4px;line-height:1.5;">' + t.desc + '</div>' +
+                '</div>';
+        }).join('');
+        c.innerHTML += '<div style="margin-bottom:18px;"><label style="display:block;margin-bottom:8px;font-size:14px;font-weight:600;">選擇模板</label>' +
+            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">' + tplCards + '</div></div>';
         c.innerHTML += '<div style="margin-bottom:15px;"><label style="display:block;margin-bottom:5px;font-size:14px;font-weight:600;">郵件主題</label>' +
             '<input type="text" id="edmSubject" placeholder="例如：新品上市！限時優惠8折" style="width:100%;padding:10px;border:1px solid #ddd;border-radius:5px;font-size:14px;box-sizing:border-box;"></div>';
         c.innerHTML += '<div style="margin-bottom:15px;"><label style="display:block;margin-bottom:8px;font-size:14px;font-weight:600;">收件人郵箱</label>' +
@@ -2171,17 +2277,8 @@
         // 右邊：預覽區
         c.innerHTML += '<div style="background:white;border-radius:8px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.05);height:fit-content;position:sticky;top:20px;">';
         c.innerHTML += '<div style="font-size:14px;font-weight:600;margin-bottom:10px;">郵件預覽</div>';
-        c.innerHTML += '<div id="edmPreview" style="border:1px solid #eee;border-radius:8px;overflow:hidden;max-height:600px;overflow-y:auto;">';
-        // 頁頭（自動套取店鋪資料）
-        c.innerHTML += '<div style="background:#1A1A1A;color:white;padding:20px;text-align:center;">' +
-            (shop.shop_logo ? '<img src="' + shop.shop_logo + '" style="max-height:50px;margin-bottom:10px;">' : '') +
-            '<div style="font-size:18px;font-weight:600;">' + (shop.shop_name || 'RoyalSpl Florist') + '</div>' +
-            '<div style="font-size:12px;opacity:0.8;margin-top:5px;">' + (shop.shop_phone || '') + ' | ' + (shop.shop_email || '') + '</div></div>';
-        c.innerHTML += '<div id="edmPreviewBody" style="padding:20px;font-size:14px;line-height:1.6;color:#333;">郵件內容預覽...</div>';
-        c.innerHTML += '<div style="background:#f5f5f5;padding:15px;text-align:center;font-size:12px;color:#999;">' +
-            (shop.shop_address || '') + '<br>© 2026 ' + (shop.shop_name || 'RoyalSpl Florist') + '</div>';
-        c.innerHTML += '</div></div></div>';
-        
+        c.innerHTML += '<div id="edmPreview" style="border:1px solid #eee;border-radius:8px;overflow:hidden;max-height:600px;overflow-y:auto;"></div></div></div>';
+
         // 實時預覽
         setTimeout(function() {
             var contentEl = document.getElementById('edmContent');
@@ -2196,6 +2293,8 @@
             if (emailsEl) {
                 emailsEl.addEventListener('input', updateEdmEmailCount);
             }
+            // 套用預設模板示例並渲染預覽
+            selectEdmTemplate(currentEdmTemplate);
         }, 100);
     }
     
@@ -2380,12 +2479,10 @@
         var content = getEdmContent();
         var btnText = document.getElementById('edmButtonText').value;
         var btnUrl = document.getElementById('edmButtonUrl').value;
-        var body = '<div style="font-size:16px;font-weight:600;margin-bottom:15px;color:#1A1A1A;">' + (subject || '郵件主題') + '</div>';
-        body += '<div>' + (content || '郵件內容預覽...') + '</div>';
-        if (btnText && btnUrl) {
-            body += '<div style="text-align:center;margin-top:20px;"><a href="' + btnUrl + '" style="display:inline-block;padding:12px 30px;background:#1A1A1A;color:white;text-decoration:none;border-radius:5px;font-weight:600;">' + btnText + '</a></div>';
-        }
-        document.getElementById('edmPreviewBody').innerHTML = body;
+        var tpl = getEdmTemplate();
+        var shell = buildEdmShell(tpl, edmShop, subject || '郵件主題', content || '郵件內容預覽...', btnText, btnUrl);
+        var prev = document.getElementById('edmPreview');
+        if (prev) prev.innerHTML = shell;
     }
     
     function toggleManualEmails() {
@@ -2458,32 +2555,10 @@
                 if (sr.data && sr.data.length > 0) shop = sr.data[0];
             } catch(e) {}
             
-            // 構建完整 HTML 郵件
-            var buttonHtml = '';
-            if (btnText && btnUrl) {
-                buttonHtml = '<div style="text-align:center;margin:25px 0;"><a href="' + btnUrl + '" style="display:inline-block;padding:14px 40px;background:#1A1A1A;color:white;text-decoration:none;border-radius:6px;font-size:16px;font-weight:600;">' + btnText + '</a></div>';
-            }
-            
-            var emailHtml = '<div style="max-width:600px;margin:0 auto;font-family:Arial,sans-serif;">' +
-                // 頁頭
-                '<div style="background:#1A1A1A;color:white;padding:30px 20px;text-align:center;">' +
-                (shop.shop_logo ? '<img src="' + shop.shop_logo + '" style="max-height:60px;margin-bottom:15px;">' : '') +
-                '<div style="font-size:24px;font-weight:600;margin:0;">' + (shop.shop_name || 'RoyalSpl Florist') + '</div>' +
-                '<div style="font-size:13px;opacity:0.8;margin-top:8px;">' + (shop.shop_phone || '') + (shop.shop_email ? ' | ' + shop.shop_email : '') + '</div>' +
-                '</div>' +
-                // 內容
-                '<div style="padding:30px 25px;background:white;">' +
-                '<h1 style="font-size:22px;color:#1A1A1A;margin:0 0 20px 0;line-height:1.4;">' + subject + '</h1>' +
-                '<div style="font-size:15px;line-height:1.8;color:#333;white-space:pre-wrap;">' + content.replace(/\n/g, '<br>') + '</div>' +
-                buttonHtml +
-                '</div>' +
-                // 頁腳
-                '<div style="background:#f5f5f5;padding:20px;text-align:center;font-size:12px;color:#999;line-height:1.6;">' +
-                (shop.shop_address ? '<div>' + shop.shop_address + '</div>' : '') +
-                '<div style="margin-top:8px;">© 2026 ' + (shop.shop_name || 'RoyalSpl Florist') + '. All rights reserved.</div>' +
-                '<div style="margin-top:5px;"><a href="https://www.royalspl.shop" style="color:#666;">www.royalspl.shop</a></div>' +
-                '</div></div>';
-            
+            // 按所選模板構建完整 HTML 郵件
+            var tpl = getEdmTemplate();
+            var emailHtml = buildEdmShell(tpl, shop, subject, content, btnText, btnUrl);
+
             // 顯示發送中
             var btn = document.querySelector('button[onclick="sendEDM()"]');
             if (btn) { btn.textContent = '發送中...'; btn.disabled = true; }
