@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="en">
 <head>
 <!-- Google tag (gtag.js) GA4 + Google Ads -->
 <script src="/js/currency.js"></script>
@@ -189,7 +189,7 @@
     <meta property="og:title" content="Product Details | RoyalSpl Florist Hong Kong">
     <meta property="og:description" content="View RoyalSpl Florist product details including flower materials, price, delivery info. Premium floral design in Hong Kong.">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/product-detail.html">
+    <meta property="og:url" content="https://www.royalspl.shop/en/product-detail.html">
     <meta property="og:type" content="product">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="en_HK">
@@ -252,7 +252,7 @@
       }
     }
     </script>
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="breadcrumbJsonLd">
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -267,12 +267,13 @@
           "@type": "ListItem",
           "position": 2,
           "name": "All Flowers",
-          "item": "https://www.royalspl.shop/products.html"
+          "item": "https://www.royalspl.shop/en/products.html"
         },
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "Product Details"
+          "name": "Product Details",
+          "item": "https://www.royalspl.shop/en/product-detail.html"
         }
       ]
     }
@@ -395,6 +396,12 @@
 
     function getUrlParam(param) { return new URLSearchParams(window.location.search).get(param); }
 
+    function toggleNavSection(element) {
+        var submenu = element.nextElementSibling;
+        var plus = element.querySelector('.nav-plus');
+        if (submenu) { submenu.classList.toggle('open'); if (plus) plus.textContent = submenu.classList.contains('open') ? '−' : '+'; }
+    }
+
     async function loadProduct() {
         var id = getUrlParam('id');
         var slug = getUrlParam('slug');
@@ -496,6 +503,15 @@
                 startDate.setDate(startDate.getDate() + (parseInt(product.delivery_days) || 3));
                 offers.availabilityStarts = startDate.toISOString().split('T')[0];
             }
+            // 取英文分类名（供结构化数据 category 与面包屑使用）
+            var catName = '';
+            if (product.category_ids && product.category_ids.length > 0 && window.allCats) {
+                for (var ci = 0; ci < window.allCats.length; ci++) {
+                    if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_en || window.allCats[ci].name_zh || ''; break; }
+                }
+            }
+            if (!catName && product.categories && product.categories.length > 0) { catName = product.categories[0]; }
+            var productUrl = 'https://www.royalspl.shop/en/product-detail?id=' + (product.id || "");
             const data = {
                 "@context": "https://schema.org",
                 "@type": "Product",
@@ -508,7 +524,27 @@
                 },
                 "offers": offers
             };
+            if (product.sku) data.sku = product.sku;
+            if (catName) data.category = catName;
             script.textContent = JSON.stringify(data);
+
+            // 动态重建面包屑结构化数据（带真实分类与商品链接）
+            try {
+                var bcScript = document.getElementById('breadcrumbJsonLd');
+                if (bcScript) {
+                    var bcItems = [
+                        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.royalspl.shop/" },
+                        { "@type": "ListItem", "position": 2, "name": "All Flowers", "item": "https://www.royalspl.shop/en/products.html" }
+                    ];
+                    if (catName) {
+                        bcItems.push({ "@type": "ListItem", "position": 3, "name": catName, "item": "https://www.royalspl.shop/en/products.html?category=" + encodeURIComponent(catName) });
+                        bcItems.push({ "@type": "ListItem", "position": 4, "name": product.name_en || product.name_zh || "Product Details", "item": productUrl });
+                    } else {
+                        bcItems.push({ "@type": "ListItem", "position": 3, "name": product.name_en || product.name_zh || "Product Details", "item": productUrl });
+                    }
+                    bcScript.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": bcItems });
+                }
+            } catch (e3) { console.error('更新面包屑結構化數據失敗:', e3); }
         } catch (e) {
             console.error('更新商品結構化數據失敗:', e);
         }
@@ -542,8 +578,7 @@ function renderProductDetail(product) {
         } catch (e) { console.error('Breadcrumb failed:', e); }
         updateProductJsonLd(product);
         var container = document.getElementById('detailContainer');
-        var specs = product.specs || {};
-        
+
         // 動態設置 SEO：title、meta description、Open Graph（優先使用後台 seo_title / seo_description）
         var productTitle = (product.seo_title && product.seo_title.trim() && !/[\u4e00-\u9fff]/.test(product.seo_title))
             ? product.seo_title.trim()
@@ -568,128 +603,6 @@ function renderProductDetail(product) {
             if (twitterImage) twitterImage.setAttribute('content', productImages[0]);
         }
         var tags = product.tags || [];
-        // 标签翻译映射
-        var tagTranslations = {
-            '戀愛': 'Love', '生日': 'Birthday', '情人節': "Valentine's Day", '母親節': "Mother's Day",
-            '中秋節': 'Mid-Autumn Festival', '畢業季': 'Graduation', '聖誕節': 'Christmas',
-            '婚禮': 'Wedding', '紀念日': 'Anniversary', '探病': 'Get Well', '開張': 'Grand Opening',
-            '喬遷': 'Housewarming', '商務送禮': 'Business Gift', '企業周年': 'Corporate Anniversary',
-            '父親節': "Father's Day", '新年': 'New Year', '農曆新年': 'Lunar New Year',
-            '教師節': "Teacher's Day", '嬰兒出生': 'New Baby', '升職': 'Promotion',
-            '道歉': 'Apology', '答謝': 'Thank You', '哀悼': 'Condolence', '求婚': 'Proposal', '浪漫': 'Romantic',
-            '玫瑰': 'Rose', '鬱金香': 'Tulip', '芍藥': 'Peony', '荷花': 'Lotus', '百合': 'Lily',
-            '康乃馨': 'Carnation', '向日葵': 'Sunflower', '滿天星': "Baby's Breath",
-            '蘭花': 'Orchid', '牡丹': 'Peony', '進口鮮花': 'Imported Flowers',
-            '尤加利葉': 'Eucalyptus', '飛燕草': 'Delphinium', '洋桔梗': 'Eustoma',
-            '繡球': 'Hydrangea', '繡球花': 'Hydrangea', '乒乓': 'Ping Pong', '蕾絲花': 'Lace Flower', '蕾丝花': 'Lace Flower',
-            '進口千代': 'Imported Orchid', '進口蝴蝶蘭': 'Imported Phalaenopsis',
-            '薰衣草': 'Lavender', '常春藤': 'Ivy', '菊花': 'Chrysanthemum',
-            '非洲菊': 'Gerbera', '劍蘭': 'Gladiolus', '鳶尾花': 'Iris',
-            '風鈴草': 'Canterbury Bells', '鼠尾草': 'Sage', '庭園玫瑰': 'Garden Rose',
-            '即日鮮花': 'Same Day Flowers', '日式永生花': 'Japanese Preserved Flowers',
-            '法式田園自然風': 'French Countryside Style', '法式自然風': 'French Natural Style',
-            '日式鮮花束': 'Japanese Bouquet',
-            '新娘花禮': 'Bridal Flowers', '進口牡丹/芍藥花': 'Imported Peony Flowers',
-            '韓式花束': 'Korean Bouquet', '歐式古典': 'European Classical',
-            '現代簡約': 'Modern Minimalist', '浪漫風': 'Romantic Style',
-            'HK$300內': 'Under HK$300', 'HK$300-600': 'HK$300-600',
-            '訂閱': 'Subscribe', '節慶場合': 'Occasions', '標準件': 'Standard',
-            '花桶': 'Flower Bucket', '鮮花': 'Fresh Flowers', '即日送花': 'Same-Day Flower Delivery',
-            '送花': 'Flower Delivery', '訂花': 'Order Flowers', 'HK$500+': 'HK$500+',
-            '郁金香花束': 'Tulip Bouquet', '香港花店': 'Hong Kong Florist',
-            '鲜花速递': 'Flower Delivery', '玫瑰花束': 'Rose Bouquet',
-            '高级花艺': 'Premium Floral Art', 'RoyalSpl 花艺': 'RoyalSpl Floral Art',
-            '大麗花': 'Dahlia', '粉掌': 'Pink Anthurium', '配草': 'Filler Greenery',
-            'RoyalSpl 花藝': 'RoyalSpl Floral Art', '厄瓜多爾玫瑰': 'Ecuador Rose',
-            '大頭玫瑰': 'Big Head Rose', '奧斯汀玫瑰': 'Austin Rose', '弗洛伊德玫瑰': 'Floyd Rose',
-            '情人節花束': "Valentine's Day Bouquet", '水果玫瑰': 'Fruit Rose',
-            '石斛蘭': 'Dendrobium Orchid', '粉色花束': 'Pink Bouquet',
-            '紅玫瑰花束': 'Red Rose Bouquet', '蕾丝花': 'Lace Flower',
-            '進口玫瑰': 'Imported Rose', '高級花藝': 'Premium Floral Art',
-            '鬱金香花束': 'Tulip Bouquet', '鮮花速遞': 'Flower Delivery',
-            '中式婚禮': 'Chinese Wedding', '乒乓球菊': 'Ping Pong Chrysanthemum',
-            '垂墜花束': 'Cascading Bouquet', '婚禮套裝': 'Wedding Set',
-            '婚禮花球': 'Wedding Bouquet', '戴安娜玫瑰': 'Diana Rose',
-            '新娘手捧花': 'Bridal Bouquet', '新娘花球': 'Bridal Bouquet',
-            '新娘花禮': 'Bridal Flowers', '新郎襟花': "Groom's Boutonniere",
-            '海洋之歌': 'Ocean Song Rose', '淺粉玫瑰': 'Light Pink Rose',
-            '猩紅色': 'Scarlet', '白色吊米': 'White Amaranthus',
-            '白馬蹄蓮': 'White Calla Lily', '白鬱金香': 'White Tulip',
-            '粉玫瑰': 'Pink Rose', '粉繡球': 'Pink Hydrangea',
-            '粉色婚禮': 'Pink Wedding', '紅玫瑰': 'Red Rose',
-            '紅豆': 'Red Bean', '紫羅蘭': 'Stock', '紫色婚禮': 'Purple Wedding',
-            '絲帶花束': 'Ribbon Bouquet', '進口芍藥': 'Imported Peony',
-            '香檳色': 'Champagne',
-            '周年紀念': 'Anniversary', '商務花束': 'Corporate Bouquet',
-            '小花束': 'Mini Bouquet', '生日派對花束': 'Birthday Party Bouquet',
-            '男士花束': "Men's Bouquet", '祝福花束': 'Blessing Bouquet',
-            '高級鮮花定制': 'Premium Custom Flowers',
-            'XL花束': 'XL Bouquet', '大朵花束': 'Large Bloom Bouquet',
-            '抱抱桶': 'Hug Bucket', '母親節花束': "Mother's Day Bouquet",
-            '牡丹花束': 'Peony Bouquet', '生日花束': 'Birthday Bouquet',
-            '白色花束': 'White Bouquet', '禮盒': 'Gift Box',
-            '芍藥花束': 'Peony Bouquet',
-            '花束': 'Bouquet',
-            '小菊': 'Mum', '混搭花束': 'Mixed Bouquet',
-            '1000-2000': 'HK$1000-2000',
-            '500-1000': 'HK$500-1000',
-            'HK$800+': 'HK$800+', 'HK$1200+': 'HK$1200+',
-            'HK$600-800': 'HK$600-800', 'HK$1000+': 'HK$1000+',
-            'HK$1500+': 'HK$1500+', 'HK$2000+': 'HK$2000+',
-            'Juliet玫瑰': 'Juliet Rose',
-            '向日葵': 'Sunflower',
-            '商務花藝': 'Corporate Floral Art',
-            '奢華': 'Luxury',
-            '婚禮佈置': 'Wedding Decor',
-            '尤加利': 'Eucalyptus',
-            '庭園玫瑰': 'Garden Rose',
-            '感恩': 'Thanksgiving',
-            '探訪': 'Visit',
-            '文竹': 'Asparagus Fern',
-            '星芹': 'Astrantia',
-            '橄欖枝': 'Olive Branch',
-            '母亲节': "Mother's Day",
-            '法式清新': 'French Fresh',
-            '法式自然風': 'French Natural Style',
-            '洋甘菊': 'Chamomile',
-            '深紅玫瑰': 'Deep Red Rose',
-            '滿天星': "Baby's Breath",
-            '灰紫玫瑰': 'Grey Purple Rose',
-            '畢業禮花束': 'Graduation Bouquet',
-            '白玫瑰': 'White Rose',
-            '白色系': 'White Theme',
-            '百合': 'Lily',
-            '簡約': 'Minimalist',
-            '簡約風格': 'Minimalist Style',
-            '粉白配色': 'Pink & White',
-            '紫罗兰': 'Stock',
-            '纪念日': 'Anniversary',
-            '自然森系': 'Forest Style',
-            '荷花': 'Lotus',
-            '莫蘭迪色': 'Morandi Color',
-            '薰衣草': 'Lavender',
-            '蝴蝶蘭': 'Phalaenopsis',
-            '裸粉色': 'Nude Pink',
-            '謝禮': 'Thank You Gift',
-            '酒會花藝': 'Cocktail Floral Art',
-            '鐵筷子': 'Hellebore',
-            '铁筷子': 'Hellebore',
-            '闺蜜赠礼': 'Bestie Gift',
-            '陸蓮花': 'Anemone',
-            '韓式自然風': 'Korean Natural Style',
-            '韩式': 'Korean Style',
-            '風鈴花': 'Bellflower',
-            '風鈴草': 'Canterbury Bells',
-            '飞燕草': 'Delphinium',
-            '高腳花': 'Tall Flower',
-            '鼠尾草綠': 'Sage Green',
-            '不凋花': 'Preserved Flower',
-            '永生花': 'Preserved Flower',
-            '生日禮物': 'Birthday Gift',
-            '經典': 'Classic'
-        };
-        function translateTag(tag) { return tagTranslations[tag] || tag; }
-        
         // 花材名称翻译
         // 花材名称翻译（替换时按词条长度降序，避免短词截断长词）
         var flowerTranslations = {
@@ -1111,7 +1024,6 @@ function renderProductDetail(product) {
         box.innerHTML = '<span class="lightbox-hint">Tap to switch images · Press Esc or tap outside to close</span>'
             + '<button class="lightbox-close" aria-label="Close">×</button>'
             + '<button class="lightbox-nav lightbox-prev" aria-label="Previous">‹</button>'
-            + '<img class="lightbox-img" id="lightboxImg" src="" alt="Product detail enlarged">'
             + '<button class="lightbox-nav lightbox-next" aria-label="Next">›</button>'
             + '<div class="lightbox-counter" id="lightboxCounter"></div>';
         document.body.appendChild(box);
@@ -1185,7 +1097,6 @@ function renderProductDetail(product) {
         updateProductImageDisplay();
     }
     var pageEnterTime = Date.now();
-    var pageEnterTime = Date.now();
     var userBehavior = JSON.parse(localStorage.getItem('royalspl_behavior') || '{"views":{},"cart":[],"purchases":[]}');
 
     function recordView(productId) {
@@ -1229,34 +1140,31 @@ function renderProductDetail(product) {
 
             var scored = allProducts.map(function(p) {
                 var score = 0;
-                var reasons = [];
 
                 if (p.category && currentProduct.category && p.category === currentProduct.category) {
-                    score += 4; reasons.push('同分类');
+                    score += 4;
                 }
                 if (p.tags && currentProduct.tags) {
                     var commonTags = p.tags.filter(function(t) { return currentProduct.tags.indexOf(t) > -1; });
                     score += commonTags.length * 2;
-                    if (commonTags.length > 0) reasons.push(commonTags.length + '个共同标签');
                 }
 
                 var pPrice = parseFloat(p.price) || 0;
                 if (currentPrice > 0 && pPrice > 0) {
                     var priceDiff = Math.abs(pPrice - currentPrice) / currentPrice;
-                    if (priceDiff <= 0.2) { score += 3; reasons.push('价格相近'); }
-                    else if (priceDiff <= 0.4) { score += 1.5; reasons.push('价格接近'); }
+                    if (priceDiff <= 0.2) { score += 3; }
+                    else if (priceDiff <= 0.4) { score += 1.5; }
                 }
 
                 if (userBehavior.views[p.id]) {
                     var viewData = userBehavior.views[p.id];
                     score += Math.min(viewData.count * 0.5, 3);
-                    if (viewData.count > 1) reasons.push('浏览过' + viewData.count + '次');
-                    if (viewData.totalTime > 60) { score += 2; reasons.push('停留时间长'); }
-                    else if (viewData.totalTime > 30) { score += 1; reasons.push('停留较久'); }
+                    if (viewData.totalTime > 60) { score += 2; }
+                    else if (viewData.totalTime > 30) { score += 1; }
                 }
 
                 if (cartIds.indexOf(p.id) > -1) {
-                    score += 2; reasons.push('曾加入购物车');
+                    score += 2;
                 }
 
                 var relatedToViewed = viewedIds.some(function(vid) {
@@ -1268,10 +1176,10 @@ function renderProductDetail(product) {
                     }
                     return false;
                 });
-                if (relatedToViewed) { score += 1.5; reasons.push('与浏览历史相关'); }
+                if (relatedToViewed) { score += 1.5; }
 
                 score += Math.random() * 0.5;
-                return { product: p, score: score, reasons: reasons };
+                return { product: p, score: score };
             });
 
             scored.sort(function(a, b) { return b.score - a.score; });

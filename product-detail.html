@@ -345,7 +345,7 @@
       }
     }
     </script>
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="breadcrumbJsonLd">
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -365,7 +365,8 @@
         {
           "@type": "ListItem",
           "position": 3,
-          "name": "商品詳情"
+          "name": "商品詳情",
+          "item": "https://www.royalspl.shop/product-detail.html"
         }
       ]
     }
@@ -488,6 +489,12 @@
 
     function getUrlParam(param) { return new URLSearchParams(window.location.search).get(param); }
 
+    function toggleNavSection(element) {
+        var submenu = element.nextElementSibling;
+        var plus = element.querySelector('.nav-plus');
+        if (submenu) { submenu.classList.toggle('open'); if (plus) plus.textContent = submenu.classList.contains('open') ? '−' : '+'; }
+    }
+
     async function loadProduct() {
         var id = getUrlParam('id');
         var slug = getUrlParam('slug');
@@ -589,6 +596,15 @@
                 startDate.setDate(startDate.getDate() + (parseInt(product.delivery_days) || 3));
                 offers.availabilityStarts = startDate.toISOString().split('T')[0];
             }
+            // 取中文分类名（供结构化数据 category 与面包屑使用）
+            var catName = '';
+            if (product.category_ids && product.category_ids.length > 0 && window.allCats) {
+                for (var ci = 0; ci < window.allCats.length; ci++) {
+                    if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_zh || window.allCats[ci].name_en || ''; break; }
+                }
+            }
+            if (!catName && product.categories && product.categories.length > 0) { catName = product.categories[0]; }
+            var productUrl = 'https://www.royalspl.shop/product-detail?id=' + (product.id || "");
             const data = {
                 "@context": "https://schema.org",
                 "@type": "Product",
@@ -601,7 +617,27 @@
                 },
                 "offers": offers
             };
+            if (product.sku) data.sku = product.sku;
+            if (catName) data.category = catName;
             script.textContent = JSON.stringify(data);
+
+            // 动态重建面包屑结构化数据（带真实分类与商品链接）
+            try {
+                var bcScript = document.getElementById('breadcrumbJsonLd');
+                if (bcScript) {
+                    var bcItems = [
+                        { "@type": "ListItem", "position": 1, "name": "首頁", "item": "https://www.royalspl.shop/" },
+                        { "@type": "ListItem", "position": 2, "name": "所有花藝", "item": "https://www.royalspl.shop/products.html" }
+                    ];
+                    if (catName) {
+                        bcItems.push({ "@type": "ListItem", "position": 3, "name": catName, "item": "https://www.royalspl.shop/products.html?category=" + encodeURIComponent(catName) });
+                        bcItems.push({ "@type": "ListItem", "position": 4, "name": product.name_zh || product.name_en || "商品詳情", "item": productUrl });
+                    } else {
+                        bcItems.push({ "@type": "ListItem", "position": 3, "name": product.name_zh || product.name_en || "商品詳情", "item": productUrl });
+                    }
+                    bcScript.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": bcItems });
+                }
+            } catch (e3) { console.error('更新麵包屑結構化數據失敗:', e3); }
         } catch (e) {
             console.error('更新商品結構化數據失敗:', e);
         }
@@ -635,8 +671,7 @@
             }
         } catch (e) { console.error('麵包屑生成失敗:', e); }
         var container = document.getElementById('detailContainer');
-        var specs = product.specs || {};
-        
+
         // 動態設置 SEO：title、meta description、Open Graph（優先使用後台 seo_title / seo_description）
         var productTitle = (product.seo_title && product.seo_title.trim())
             ? product.seo_title.trim()
@@ -902,7 +937,6 @@
         box.innerHTML = '<span class="lightbox-hint">點擊圖片可切換，按 Esc 或點擊空白關閉</span>'
             + '<button class="lightbox-close" aria-label="關閉">×</button>'
             + '<button class="lightbox-nav lightbox-prev" aria-label="上一張">‹</button>'
-            + '<img class="lightbox-img" id="lightboxImg" src="" alt="商品細節放大圖">'
             + '<button class="lightbox-nav lightbox-next" aria-label="下一張">›</button>'
             + '<div class="lightbox-counter" id="lightboxCounter"></div>';
         document.body.appendChild(box);
@@ -980,7 +1014,6 @@
         updateProductImageDisplay();
     }
     var pageEnterTime = Date.now();
-    var pageEnterTime = Date.now();
     var userBehavior = JSON.parse(localStorage.getItem('royalspl_behavior') || '{"views":{},"cart":[],"purchases":[]}');
 
     function recordView(productId) {
@@ -1024,34 +1057,31 @@
 
             var scored = allProducts.map(function(p) {
                 var score = 0;
-                var reasons = [];
 
                 if (p.category && currentProduct.category && p.category === currentProduct.category) {
-                    score += 4; reasons.push('同分类');
+                    score += 4;
                 }
                 if (p.tags && currentProduct.tags) {
                     var commonTags = p.tags.filter(function(t) { return currentProduct.tags.indexOf(t) > -1; });
                     score += commonTags.length * 2;
-                    if (commonTags.length > 0) reasons.push(commonTags.length + '个共同标签');
                 }
 
                 var pPrice = parseFloat(p.price) || 0;
                 if (currentPrice > 0 && pPrice > 0) {
                     var priceDiff = Math.abs(pPrice - currentPrice) / currentPrice;
-                    if (priceDiff <= 0.2) { score += 3; reasons.push('价格相近'); }
-                    else if (priceDiff <= 0.4) { score += 1.5; reasons.push('价格接近'); }
+                    if (priceDiff <= 0.2) { score += 3; }
+                    else if (priceDiff <= 0.4) { score += 1.5; }
                 }
 
                 if (userBehavior.views[p.id]) {
                     var viewData = userBehavior.views[p.id];
                     score += Math.min(viewData.count * 0.5, 3);
-                    if (viewData.count > 1) reasons.push('浏览过' + viewData.count + '次');
-                    if (viewData.totalTime > 60) { score += 2; reasons.push('停留时间长'); }
-                    else if (viewData.totalTime > 30) { score += 1; reasons.push('停留较久'); }
+                    if (viewData.totalTime > 60) { score += 2; }
+                    else if (viewData.totalTime > 30) { score += 1; }
                 }
 
                 if (cartIds.indexOf(p.id) > -1) {
-                    score += 2; reasons.push('曾加入购物车');
+                    score += 2;
                 }
 
                 var relatedToViewed = viewedIds.some(function(vid) {
@@ -1063,10 +1093,10 @@
                     }
                     return false;
                 });
-                if (relatedToViewed) { score += 1.5; reasons.push('与浏览历史相关'); }
+                if (relatedToViewed) { score += 1.5; }
 
                 score += Math.random() * 0.5;
-                return { product: p, score: score, reasons: reasons };
+                return { product: p, score: score };
             });
 
             scored.sort(function(a, b) { return b.score - a.score; });
