@@ -1086,10 +1086,19 @@
                 container.innerHTML = '<div style="padding:30px;text-align:center;color:#999;font-size:13px;">暫無會話</div>';
                 return;
             }
-            
+
+            // 批量取本批会话的消息，只保留有对话记录的会话
+            const batchIds = data.map(function(s) { return s.session_id; });
+            const { data: msgData } = await supabaseClient
+                .from('chat_messages')
+                .select('session_id')
+                .in('session_id', batchIds);
+            const hasMsg = new Set((msgData || []).map(function(m) { return m.session_id; }));
+
             let html = '';
             for (var i = 0; i < data.length; i++) {
                 var s = data[i];
+                if (!hasMsg.has(s.session_id)) continue;
                 // 獲取該會話的未讀消息數
                 const { data: unreadData } = await supabaseClient
                     .from('chat_messages')
@@ -4032,6 +4041,12 @@ staticPages.forEach(page => {
                 var msgs = msgRes.data || [];
                 msgs.forEach(function(m) { (chatLogMessages[m.session_id] = chatLogMessages[m.session_id] || []).push(m); });
             }
+
+            // 只保留至少有一条对话消息的会话，剔除从未发言的空会话
+            sessions = sessions.filter(function(s) {
+                var ms = chatLogMessages[s.session_id] || [];
+                return ms.length > 0;
+            });
 
             var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
             var todaySessions = 0, todayMsgCount = 0, unreadSessions = 0;
