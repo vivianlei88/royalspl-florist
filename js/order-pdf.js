@@ -13,6 +13,13 @@ var SHOP_INFO = {
     logo: '/assets/royalspl-logo.jpg'
 };
 
+// 按站点语言选取商品名：英文站优先 nameEn，其余情况优先中文 name；缺省互相兜底
+function pickItemName(o, it, names, i) {
+    var en = it.nameEn || it.name_en || '';
+    var zh = it.name || it.name_zh || it.product_name || (names && names[i]) || '';
+    return (o && o.lang === 'en') ? (en || zh) : (zh || en);
+}
+
 async function generateOrderPdfBase64(o) {
     var shop = Object.assign({}, SHOP_INFO, o.shop || {});
     var data = Object.assign({}, o, { shop: shop });
@@ -57,7 +64,7 @@ function buildPdfHtml(o) {
     if (items && items.length) {
         for (var i = 0; i < items.length; i++) {
             var it = items[i] || {};
-            var nm = it.name || it.name_zh || it.product_name || (names && names[i]) || '';
+            var nm = pickItemName(o, it, names, i);
             var img = it.image || it.image_url || (images && images[i]) || '';
             var q = it.quantity || 1;
             var pr = (it.price != null && it.price !== '') ? parseFloat(it.price) : 0;
@@ -227,7 +234,7 @@ function buildOrderEmailHtml(o) {
         for (var i = 0; i < items.length; i++) {
             var it = items[i] || {};
             list.push({
-                name: it.name || it.name_zh || it.product_name || (names && names[i]) || '',
+                name: pickItemName(o, it, names, i),
                 img: it.image || it.image_url || (images && images[i]) || '',
                 q: it.quantity || 1,
                 pr: (it.price != null && it.price !== '') ? parseFloat(it.price) : 0

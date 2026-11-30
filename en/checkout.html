@@ -620,6 +620,9 @@
         try { return (window.RoyalSplAttribution && RoyalSplAttribution.get()) || {}; } catch (e) { return {}; }
     }
 
+    // 站点语言：决定发给客人的确认邮件/PDF 使用哪种商品名（后台管理端始终中文）
+    const SITE_LANG = 'en';
+
     let cart = JSON.parse(localStorage.getItem('royalspl_cart') || '[]');
     
     // 「Buy Now」模式：URL 帶 buynow=1 時，讀取獨立暫存，不影響原本Shopping Cart
@@ -1438,6 +1441,7 @@
                     let pdfBase64 = '';
                     try {
                         pdfBase64 = await generateOrderPdfBase64({
+                            lang: SITE_LANG,
                             shopName: 'RoyalSpl Florist',
                             orderCode: orderCode,
                             deliveryDate: orderData.deliveryDate,
@@ -1449,7 +1453,7 @@
                             recipientName: orderData.recipientName,
                             recipientPhone: orderData.recipientPhone,
                             address: orderData.recipientAddress,
-                            items: cart.map(item => ({ name: item.name, quantity: item.quantity, price: item.price, image: item.image || '' })),
+                            items: cart.map(item => ({ name: item.name, nameEn: item.nameEn || '', quantity: item.quantity, price: item.price, image: item.image || '' })),
                             subtotal: orderData.subtotal,
                             deliveryFee: orderData.deliveryFee,
                             total: orderData.totalAmount,
@@ -1465,6 +1469,7 @@
                             to: customerEmail,
                             subject: '【RoyalSpl Florist】Order Confirmation Notice ' + orderCode,
                             html: buildOrderEmailHtml({
+                                lang: SITE_LANG,
                                 title: 'Order Confirmed',
                                 message: 'Dear Customer, thank you for your order! Your order has been placed. Payment method: FPS. We will confirm your order after verifying your payment.',
                                 orderCode: orderCode,
@@ -1478,7 +1483,7 @@
                                 recipientName: orderData.recipientName,
                                 recipientPhone: orderData.recipientPhone,
                                 address: orderData.recipientAddress,
-                                items: cart.map(item => ({ name: item.name, quantity: item.quantity, price: item.price, image: item.image || '' })),
+                                items: cart.map(item => ({ name: item.name, nameEn: item.nameEn || '', quantity: item.quantity, price: item.price, image: item.image || '' })),
                                 subtotal: orderData.subtotal,
                                 deliveryFee: orderData.deliveryFee,
                                 total: orderData.totalAmount,
