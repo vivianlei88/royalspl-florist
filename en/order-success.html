@@ -272,8 +272,8 @@
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 to: userEmail,
-                                subject: '【RoyalSpl Florist】PaymentSuccess通知 ' + order.orderCode,
-                                html: '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;"><h2 style="color:#1A1A1A;">PaymentSuccess</h2><p>親愛的顧客，您的訂單AlreadyPaymentSuccess！</p><p><strong>訂單號：</strong>' + order.orderCode + '</p><p><strong>Payment金額：</strong>' + orderMoney(order.total) + '</p><p>We will arrange delivery as soon as possible，配送日期：' + (order.recipient?.date || '') + ' ' + (order.recipient?.timeSlot || '') + '</p><p style="color:#888;font-size:12px;margin-top:30px;">如有任何疑問，請聯繫我們。</p></div>'
+                                subject: '【RoyalSpl Florist】Payment Received ' + order.orderCode,
+                                html: '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;"><h2 style="color:#1A1A1A;">Payment Successful</h2><p>Dear Customer, your order has been paid successfully!</p><p><strong>Order No.:</strong>' + order.orderCode + '</p><p><strong>Amount Paid:</strong>' + orderMoney(order.total) + '</p><p>We will arrange delivery as soon as possible. Delivery date: ' + (order.recipient?.date || '') + ' ' + (order.recipient?.timeSlot || '') + '</p><p style="color:#888;font-size:12px;margin-top:30px;">Please contact us if you have any questions.</p></div>'
                             })
                         }).catch(e => console.warn('SendPaymentSuccess郵件Failed:', e));
                     }
