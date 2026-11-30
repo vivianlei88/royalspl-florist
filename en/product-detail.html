@@ -220,14 +220,21 @@
         },
         "shippingDetails": {
           "@type": "OfferShippingDetails",
-          "shippingRate": {
-            "@type": "MonetaryAmount",
-            "value": "90",
-            "currency": "HKD"
-          },
+          "shippingRate": [
+            { "@type": "MonetaryAmount", "value": "90", "currency": "HKD" },
+            { "@type": "MonetaryAmount", "value": "100", "currency": "HKD" },
+            { "@type": "MonetaryAmount", "value": "150", "currency": "HKD" },
+            { "@type": "MonetaryAmount", "value": "200", "currency": "HKD" },
+            { "@type": "MonetaryAmount", "value": "300", "currency": "HKD" }
+          ],
           "shippingDestination": {
             "@type": "DefinedRegion",
             "addressCountry": "HK"
+          },
+          "freeShippingThreshold": {
+            "@type": "MonetaryAmount",
+            "value": "600",
+            "currency": "HKD"
           },
           "deliveryTime": {
             "@type": "ShippingDeliveryTime",
@@ -462,14 +469,21 @@
                 },
                 "shippingDetails": {
                     "@type": "OfferShippingDetails",
-                    "shippingRate": {
-                        "@type": "MonetaryAmount",
-                        "value": "90",
-                        "currency": "HKD"
-                    },
+                    "shippingRate": [
+                        { "@type": "MonetaryAmount", "value": "90", "currency": "HKD" },
+                        { "@type": "MonetaryAmount", "value": "100", "currency": "HKD" },
+                        { "@type": "MonetaryAmount", "value": "150", "currency": "HKD" },
+                        { "@type": "MonetaryAmount", "value": "200", "currency": "HKD" },
+                        { "@type": "MonetaryAmount", "value": "300", "currency": "HKD" }
+                    ],
                     "shippingDestination": {
                         "@type": "DefinedRegion",
                         "addressCountry": "HK"
+                    },
+                    "freeShippingThreshold": {
+                        "@type": "MonetaryAmount",
+                        "value": "600",
+                        "currency": "HKD"
                     },
                     "deliveryTime": {
                         "@type": "ShippingDeliveryTime",
