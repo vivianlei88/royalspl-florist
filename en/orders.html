@@ -241,14 +241,14 @@
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) { window.location.href = 'account.html'; return; }
             const { data: orders, error } = await supabaseClient.from('orders').select('*').eq('customer_email', user.email).order('created_at', { ascending: false });
-            if (error) { document.getElementById('ordersList').innerHTML = '<p style="text-align:center;">載入Failed</p>'; return; }
+            if (error) { document.getElementById('ordersList').innerHTML = '<p style="text-align:center;">Failed to load orders</p>'; return; }
             renderOrders(orders || []);
         }
 
         function renderOrders(orders) {
             const container = document.getElementById('ordersList');
-            if (!orders.length) { container.innerHTML = '<p style="text-align:center;padding:40px;">尚無訂單</p>'; return; }
-            const statusMap = { unpaid: '未Payment', pending_payment: '待ConfirmPayment', paid: 'AlreadyPayment', shipped: 'Already出貨', delivered: 'Delivered', cancelled: 'Cancelled' };
+            if (!orders.length) { container.innerHTML = '<p style="text-align:center;padding:40px;">No orders yet</p>'; return; }
+            const statusMap = { unpaid: 'Unpaid', pending_payment: 'Pending Payment', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
             let html = '';
             orders.forEach(order => {
                 // International delivery orders show in USD; local orders follow the page currency
@@ -261,15 +261,15 @@
                     ${imgHtml}
                     <div class="order-info">
                         <div class="order-code">${order.order_code}</div>
-                        <div class="order-meta">成立日期：${createdDate}</div>
-                        <div class="order-meta">送貨日期：${order.delivery_date || '-'}</div>
+                        <div class="order-meta">Order date: ${createdDate}</div>
+                        <div class="order-meta">Delivery date: ${order.delivery_date || '-'}</div>
                         <div class="order-price">${orderMoney(order.total_amount)}</div>
                     </div>
                     <div class="order-right">
                         <div class="status-badge status-${order.status}">${statusMap[order.status] || order.status}</div>
                         <div class="order-actions">
                             <a href="order-detail?id=${order.id}" class="btn-detail">View Details</a>
-                            ${order.status === 'unpaid' ? `<button class="btn-pay" onclick="payNow(${order.id}, this)">立即Pay</button>` : ''}
+                            ${order.status === 'unpaid' ? `<button class="btn-pay" onclick="payNow(${order.id}, this)">Pay Now</button>` : ''}
                         </div>
                     </div>
                 </div>`;
@@ -279,11 +279,11 @@
 
         async function payNow(orderId, btn) {
             btn.disabled = true;
-            btn.textContent = '處理中...';
+            btn.textContent = 'Processing...';
             try {
                 // 读取订单详情
                 const { data: order, error } = await supabaseClient.from('orders').select('*').eq('id', orderId).single();
-                if (error || !order) throw new Error('訂單不存在');
+                if (error || !order) throw new Error('Order not found');
 
                 // Save待Pay订单
                 let items = [];
@@ -347,9 +347,9 @@
                 }
             } catch (e) {
                 console.error('Pay失败:', e);
-                alert('Pay處理Failed，Please try again later');
+                alert('Payment failed. Please try again later');
                 btn.disabled = false;
-                btn.textContent = '立即Pay';
+                btn.textContent = 'Pay Now';
             }
         }
 

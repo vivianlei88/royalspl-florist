@@ -345,7 +345,7 @@
             const isIntlOrder = (currentOrder.deliveryArea || '').indexOf('國際') === 0;
             function orderMoney(hkd) { var n = Number(hkd) || 0; if (isIntlOrder) { return 'US$' + (Math.round(n / 7.8 * 100) / 100).toFixed(2); } return 'HK$' + n; }
 
-            document.getElementById('orderCode').textContent = 'Order號：' + currentOrder.orderCode;
+            document.getElementById('orderCode').textContent = 'Order No.: ' + currentOrder.orderCode;
             
             // Products列表
             const itemsHtml = (currentOrder.items || []).map(item => {
@@ -356,7 +356,7 @@
                     ${img}
                     <div class="order-item-info">
                         <div class="order-item-name">${item.name}</div>
-                        <div class="order-item-qty">Quantity：${item.quantity}</div>
+                        <div class="order-item-qty">Quantity: ${item.quantity}</div>
                     </div>
                     <div class="order-item-price">${orderMoney(item.price * item.quantity)}</div>
                 </div>`;
@@ -366,18 +366,18 @@
             // 金额
             document.getElementById('orderTotals').innerHTML = `
                 <div class="order-total-row"><span>ProductsSubtotal</span><span>${orderMoney(currentOrder.subtotal)}</span></div>
-                <div class="order-total-row"><span>配送費</span><span>${currentOrder.deliveryFee === 0 ? '免費' : orderMoney(currentOrder.deliveryFee)}</span></div>
-                <div class="order-total-row total"><span>總計</span><span>${orderMoney(currentOrder.total)}</span></div>
+                <div class="order-total-row"><span>Shipping Fee</span><span>${currentOrder.deliveryFee === 0 ? 'Free' : orderMoney(currentOrder.deliveryFee)}</span></div>
+                <div class="order-total-row total"><span>Total</span><span>${orderMoney(currentOrder.total)}</span></div>
             `;
             
             // Delivery Information
             const r = currentOrder.recipient || {};
             document.getElementById('deliveryInfo').innerHTML = `
                 <strong>Delivery Information</strong><br>
-                收貨人：${r.name || ''}<br>
-                Contact Phone：${r.phone || ''}<br>
-                Delivery Address：${r.address || ''}<br>
-                配送日期：${r.date || ''} ${r.timeSlot || ''}
+                Recipient: ${r.name || ''}<br>
+                Contact Phone: ${r.phone || ''}<br>
+                Delivery Address: ${r.address || ''}<br>
+                Delivery date: ${r.date || ''} ${r.timeSlot || ''}
             `;
         }
 
@@ -390,7 +390,7 @@
         async function confirmPayment() {
             const btn = document.getElementById('payBtn');
             btn.disabled = true;
-            btn.textContent = '處理中...';
+            btn.textContent = 'Processing...';
             
             try {
                 // 更新订单状态为AlreadyPayment
@@ -413,7 +413,7 @@
                 
             } catch (e) {
                 console.error('Pay失败:', e);
-                alert('Pay處理Failed，Please try again later');
+                alert('Payment failed. Please try again later');
                 btn.disabled = false;
                 btn.textContent = 'Confirm Payment';
             }

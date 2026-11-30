@@ -257,11 +257,11 @@
                     const isIntlOrder = (order.deliveryArea || '').indexOf('國際') === 0;
                     function orderMoney(hkd) { var n = Number(hkd) || 0; if (isIntlOrder) { return 'US$' + (Math.round(n / 7.8 * 100) / 100).toFixed(2); } return siteMoney(n); }
                     document.getElementById('orderInfo').innerHTML = `
-                        <div class="order-row"><span class="order-label">訂單號</span><span class="order-value">${order.orderCode}</span></div>
-                        <div class="order-row"><span class="order-label">Products金額</span><span class="order-value">${orderMoney(order.subtotal)}</span></div>
-                        <div class="order-row"><span class="order-label">配送費</span><span class="order-value">${order.deliveryFee === 0 ? '免費' : orderMoney(order.deliveryFee)}</span></div>
-                        <div class="order-row"><span class="order-label">總計</span><span class="order-value" style="font-size:18px;font-weight:700;">${orderMoney(order.total)}</span></div>
-                        ${isFps ? '<div class="order-row"><span class="order-label">PaymentStatus</span><span class="order-value" style="color:#c0392b;">待ConfirmPayment（FPS）</span></div>' : ''}
+                        <div class="order-row"><span class="order-label">Order No.</span><span class="order-value">${order.orderCode}</span></div>
+                        <div class="order-row"><span class="order-label">Products Subtotal</span><span class="order-value">${orderMoney(order.subtotal)}</span></div>
+                        <div class="order-row"><span class="order-label">Shipping Fee</span><span class="order-value">${order.deliveryFee === 0 ? 'Free' : orderMoney(order.deliveryFee)}</span></div>
+                        <div class="order-row"><span class="order-label">Total</span><span class="order-value" style="font-size:18px;font-weight:700;">${orderMoney(order.total)}</span></div>
+                        ${isFps ? '<div class="order-row"><span class="order-label">PaymentStatus</span><span class="order-value" style="color:#c0392b;">Pending Confirmation (FPS)</span></div>' : ''}
                     `;
                     
                     // 发送Payment完成通知邮件（FPS 模式不重複發）
@@ -311,7 +311,7 @@
                 // FPS 模式：修改標題與描述
                 document.querySelector('.success-icon').textContent = '📋';
                 document.querySelector('.success-title').textContent = 'Order Submitted';
-                document.querySelector('.success-desc').innerHTML = 'Thank you for your order！<br>我們會核對您的FPSPayment（待ConfirmPayment），Confirm後會以電郵通知您。';
+                document.querySelector('.success-desc').innerHTML = 'Thank you for your order!<br>We will verify your FPS payment (pending confirmation) and notify you by email once confirmed.';
             }
         }
         siteInitCurrency(); siteRenderCurrencyBtn();

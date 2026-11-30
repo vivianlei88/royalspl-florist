@@ -370,17 +370,17 @@
     async function handleLogin() {
         var email = document.getElementById('loginEmail').value.trim();
         var password = document.getElementById('loginPassword').value;
-        if (!email || !password) { showMessage('error', '請填寫EmailandPassword'); return; }
+        if (!email || !password) { showMessage('error', 'Please enter your email and password'); return; }
         var btn = document.getElementById('loginBtn');
         btn.disabled = true;
-        btn.textContent = 'Login中...';
+        btn.textContent = 'Logging in...';
         try {
             var result = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
             if (result.error) throw result.error;
             showMessage('success', '✓ LoginSuccess！');
             setTimeout(function() { window.location.href = 'index.html'; }, 1500);
         } catch (err) {
-            showMessage('error', 'Login Failed：' + (err.message || '請檢查EmailandPassword'));
+            showMessage('error', 'Login failed: ' + (err.message || 'Please check your email and password'));
         } finally {
             btn.disabled = false;
             btn.textContent = 'Login';
@@ -392,11 +392,11 @@
         var email = document.getElementById('registerEmail').value.trim();
         var password = document.getElementById('registerPassword').value;
         var phone = document.getElementById('registerPhone').value.trim();
-        if (!name || !email || !password) { showMessage('error', '請填寫Name、EmailandPassword'); return; }
-        if (password.length < 6) { showMessage('error', 'PasswordAt least需要6'); return; }
+        if (!name || !email || !password) { showMessage('error', 'Please enter your name, email and password'); return; }
+        if (password.length < 6) { showMessage('error', 'Password must be at least 6 characters'); return; }
         var btn = document.getElementById('registerBtn');
         btn.disabled = true;
-        btn.textContent = 'Register中...';
+        btn.textContent = 'Registering...';
         try {
             var result = await supabaseClient.auth.signUp({ email: email, password: password, options: { data: { full_name: name } } });
             if (result.error) throw result.error;
@@ -410,10 +410,10 @@
                     });
                 } catch (e) { console.warn('會員收錄失敗:', e); }
             }
-            showMessage('success', '✓ RegisterSuccess！請Login');
+            showMessage('success', '✓ Registered! Please log in');
             setTimeout(function() { switchTab('login'); }, 1500);
         } catch (err) {
-            showMessage('error', 'RegisterFailed：' + (err.message || '請稍after再試'));
+            showMessage('error', 'Registration failed: ' + (err.message || 'Please try again later'));
         } finally {
             btn.disabled = false;
             btn.textContent = 'Register';

@@ -393,7 +393,7 @@
                     });
                 } catch (e) { console.warn('會員收錄失敗:', e); }
             }
-            alert('RegisterSuccess！請檢查信箱完成驗證。');
+            alert('Registration successful! Please check your email to verify your account.');
             switchAuthTab('login');
         }
 
@@ -402,7 +402,7 @@
                 provider: provider,
                 options: { redirectTo: window.location.origin + '/account.html' }
             });
-            if (error) alert('第三方LoginFailed：' + error.message);
+            if (error) alert('Sign-in failed: ' + error.message);
         }
 
         async function handleLogout() {
@@ -467,7 +467,7 @@
         function renderAddresses() {
             const container = document.getElementById('addressList');
             if (!allAddresses.length) {
-                container.innerHTML = '<p>尚未Add NewAddress</p>';
+                container.innerHTML = '<p>No saved addresses yet</p>';
                 return;
             }
             let html = '';
@@ -476,11 +476,11 @@
                     <div>
                         <strong>${addr.recipient_name || ''}</strong> ${addr.phone || ''}<br>
                         ${addr.address}
-                        ${addr.is_default ? '<span style="color:#1A1A1A;font-size:12px;">（預設）</span>' : ''}
+                        ${addr.is_default ? '<span style="color:#1A1A1A;font-size:12px;">(Default)</span>' : ''}
                     </div>
                     <div class="address-actions">
                         <button class="btn-small btn-edit" onclick="editAddress(${addr.id})">Edit</button>
-                        <button class="btn-small btn-default" onclick="setDefaultAddress(${addr.id})">設為預設</button>
+                        <button class="btn-small btn-default" onclick="setDefaultAddress(${addr.id})">Set as default</button>
                         <button class="btn-small btn-delete" onclick="deleteAddress(${addr.id})">Delete</button>
                     </div>
                 </div>`;
@@ -494,10 +494,10 @@
         }
 
         function showAddAddressForm() {
-            const name = prompt('Recipient人Name：');
+            const name = prompt('Recipient name: ');
             if (!name) return;
-            const phone = prompt('Phone：');
-            const address = prompt('詳細Address：');
+            const phone = prompt('Phone: ');
+            const address = prompt('Full address: ');
             if (!address) return;
             addAddress(name, phone, address);
         }
@@ -516,10 +516,10 @@
         function editAddress(id) {
             const addr = allAddresses.find(a => a.id === id);
             if (!addr) return;
-            const name = prompt('Recipient人Name：', addr.recipient_name || '');
+            const name = prompt('Recipient name: ', addr.recipient_name || '');
             if (!name) return;
-            const phone = prompt('Phone：', addr.phone || '');
-            const address = prompt('詳細Address：', addr.address);
+            const phone = prompt('Phone: ', addr.phone || '');
+            const address = prompt('Full address: ', addr.address);
             if (!address) return;
             updateAddress(id, name, phone, address);
         }
@@ -537,25 +537,25 @@
             try {
                 // 先把所有Address设为非默认
                 const { error: err1 } = await supabaseClient.from('user_addresses').update({ is_default: false }).eq('user_id', currentUser.id);
-                if (err1) { console.error('清除默认失败:', err1); alert('SettingsFailed：' + err1.message); return; }
+                if (err1) { console.error('清除默认失败:', err1); alert('Setting failed: ' + err1.message); return; }
                 // 再把选中的Address设为默认
                 const { error: err2 } = await supabaseClient.from('user_addresses').update({ is_default: true }).eq('id', id);
-                if (err2) { console.error('设置默认失败:', err2); alert('SettingsFailed：' + err2.message); return; }
+                if (err2) { console.error('设置默认失败:', err2); alert('Setting failed: ' + err2.message); return; }
                 await loadAddresses();
                 // SuccessNotice
                 const toast = document.createElement('div');
-                toast.textContent = '已設為預設Address';
+                toast.textContent = 'Set as default address';
                 toast.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#FAF8F5;padding:12px 24px;border-radius:5px;z-index:9999;font-size:14px;';
                 document.body.appendChild(toast);
                 setTimeout(() => toast.remove(), 2000);
             } catch (e) {
                 console.error('设置默认Address异常:', e);
-                alert('SettingsFailed，請稍後重試');
+                alert('Setting failed, please try again later');
             }
         }
 
         async function deleteAddress(id) {
-            if (!confirm('確定Delete該Address？')) return;
+            if (!confirm('Delete this address?')) return;
             await supabaseClient.from('user_addresses').delete().eq('id', id);
             await loadAddresses();
         }
@@ -597,15 +597,15 @@
             const { data: { user } } = await supabaseClient.auth.getUser();
             if (!user) return;
             const { data: orders, error } = await supabaseClient.from('orders').select('*').eq('customer_email', user.email).order('created_at', { ascending: false }).limit(5);
-            if (error) { document.getElementById('accountOrdersList').innerHTML = '<div class="account-order-empty">載入Failed</div>'; return; }
+            if (error) { document.getElementById('accountOrdersList').innerHTML = '<div class="account-order-empty">Failed to load orders</div>'; return; }
             renderAccountOrders(orders || []);
         }
 
         function renderAccountOrders(orders) {
             const container = document.getElementById('accountOrdersList');
             if (!container) return;
-            if (!orders.length) { container.innerHTML = '<div class="account-order-empty">尚無訂單</div>'; return; }
-            const statusMap = { unpaid: '未付款', pending_payment: '待Confirm付款', paid: '已付款', shipped: '已出貨', cancelled: '已Cancel' };
+            if (!orders.length) { container.innerHTML = '<div class="account-order-empty">No orders yet</div>'; return; }
+            const statusMap = { unpaid: 'Unpaid', pending_payment: 'Pending Payment', paid: 'Paid', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled' };
             let html = '';
             orders.forEach(order => {
                 const img = getAccountOrderImage(order);
@@ -615,15 +615,15 @@
                 html += '<a href="order-detail?id=' + order.id + '" style="text-decoration:none;color:inherit;">' + imgHtml + '</a>';
                 html += '<div class="account-order-info">';
                 html += '<a href="order-detail?id=' + order.id + '" style="text-decoration:none;color:inherit;"><div class="account-order-code">' + order.order_code + '</div></a>';
-                html += '<div class="account-order-meta">成立：' + createdDate + ' | 送貨：' + (order.delivery_date || '-') + '</div>';
+                html += '<div class="account-order-meta">Order: ' + createdDate + ' | Delivery: ' + (order.delivery_date || '-') + '</div>';
                 html += '<div class="account-order-price">' + siteMoney(order.total_amount) + '</div>';
                 html += '</div>';
                 html += '<div class="account-order-right">';
                 html += '<span class="status-badge-sm status-' + order.status + '">' + (statusMap[order.status] || order.status) + '</span>';
                 html += '<div class="account-order-actions">';
-                html += '<a href="order-detail?id=' + order.id + '" class="account-order-btn account-order-btn-detail">詳情</a>';
+                html += '<a href="order-detail?id=' + order.id + '" class="account-order-btn account-order-btn-detail">Details</a>';
                 if (order.status === 'unpaid') {
-                    html += '<button class="account-order-btn account-order-btn-pay" onclick="payAccountOrder(' + order.id + ', this)">支付</button>';
+                    html += '<button class="account-order-btn account-order-btn-pay" onclick="payAccountOrder(' + order.id + ', this)">Pay Now</button>';
                 }
                 html += '</div></div></div>';
             });
@@ -632,10 +632,10 @@
 
         async function payAccountOrder(orderId, btn) {
             btn.disabled = true;
-            btn.textContent = '處理中...';
+            btn.textContent = 'Processing...';
             try {
                 const { data: order, error } = await supabaseClient.from('orders').select('*').eq('id', orderId).single();
-                if (error || !order) throw new Error('訂單不存在');
+                if (error || !order) throw new Error('Order not found');
                 let items = [];
                 if (order.items && Array.isArray(order.items)) {
                     items = order.items;
@@ -670,9 +670,9 @@
                 else { window.location.href = 'payment.html?order_id=' + orderId; }
             } catch (e) {
                 console.error('支付失败:', e);
-                alert('支付處理Failed，請稍後重試');
+                alert('Payment failed, please try again later');
                 btn.disabled = false;
-                btn.textContent = '支付';
+                btn.textContent = 'Pay Now';
             }
         }
 
