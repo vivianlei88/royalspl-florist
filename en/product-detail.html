@@ -513,13 +513,14 @@
                 offers.availabilityStarts = startDate.toISOString().split('T')[0];
             }
             // 取英文分类名（供结构化数据 category 与面包屑使用）
-            var catName = '';
+            var catName = '', catId = '';
             if (product.category_ids && product.category_ids.length > 0 && window.allCats) {
                 for (var ci = 0; ci < window.allCats.length; ci++) {
-                    if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_en || window.allCats[ci].name_zh || ''; break; }
+                    if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_en || window.allCats[ci].name_zh || ''; catId = window.allCats[ci].id || ''; break; }
                 }
             }
             if (!catName && product.categories && product.categories.length > 0) { catName = product.categories[0]; }
+            var catParam = catId || catName;
             var productUrl = 'https://www.royalspl.shop/en/product-detail?id=' + (product.id || "");
             const data = {
                 "@context": "https://schema.org",
@@ -546,7 +547,7 @@
                         { "@type": "ListItem", "position": 2, "name": "All Flowers", "item": "https://www.royalspl.shop/en/products.html" }
                     ];
                     if (catName) {
-                        bcItems.push({ "@type": "ListItem", "position": 3, "name": catName, "item": "https://www.royalspl.shop/en/products.html?category=" + encodeURIComponent(catName) });
+                        bcItems.push({ "@type": "ListItem", "position": 3, "name": catName, "item": "https://www.royalspl.shop/en/products.html?category=" + encodeURIComponent(catParam) });
                         bcItems.push({ "@type": "ListItem", "position": 4, "name": product.name_en || product.name_zh || "Product Details", "item": productUrl });
                     } else {
                         bcItems.push({ "@type": "ListItem", "position": 3, "name": product.name_en || product.name_zh || "Product Details", "item": productUrl });
@@ -571,16 +572,17 @@ function renderProductDetail(product) {
         try {
             var bcNav = document.getElementById('breadcrumbNav');
             if (bcNav) {
-                var catName = '';
+                var catName = '', catId = '';
                 if (product.category_ids && product.category_ids.length > 0 && window.allCats) {
                     for (var ci = 0; ci < window.allCats.length; ci++) {
-                        if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_en || window.allCats[ci].name_zh || ''; break; }
+                        if (window.allCats[ci].id === product.category_ids[0]) { catName = window.allCats[ci].name_en || window.allCats[ci].name_zh || ''; catId = window.allCats[ci].id || ''; break; }
                     }
                 }
                 if (!catName && product.categories && product.categories.length > 0) { catName = product.categories[0]; }
+                var catParam = catId || catName;
                 var bc = '<a href="/en/index.html" style="color:#888;text-decoration:none;">Home</a><span style="color:#ccc;">›</span>' +
                          '<a href="/en/products.html" style="color:#888;text-decoration:none;">All Flowers</a>' +
-                         (catName ? '<span style="color:#ccc;">›</span><a href="/en/products.html?category=' + encodeURIComponent(catName) + '" style="color:#888;text-decoration:none;">' + catName + '</a>' : '') +
+                         (catName ? '<span style="color:#ccc;">›</span><a href="/en/products.html?category=' + encodeURIComponent(catParam) + '" style="color:#888;text-decoration:none;">' + catName + '</a>' : '') +
                          '<span style="color:#ccc;">›</span><span style="color:#383431;font-weight:500;">' + (product.name_en || product.name_zh || '') + '</span>';
                 bcNav.innerHTML = bc;
             }

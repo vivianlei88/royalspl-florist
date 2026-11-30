@@ -68,10 +68,12 @@ function mapStatusText(o, raw) {
     var en = tplLang(o) === 'en';
     var map = {
         unpaid: en ? 'Unpaid' : '待付款',
-        pending_payment: en ? 'Unpaid' : '待付款',
+        pending_payment: en ? 'Pending Payment' : '待確認付款',
+        PendingConfirmPayment: en ? 'Pending Payment' : '待確認付款',
         paid: en ? 'Paid' : '已付款',
         shipped: en ? 'Shipped' : '已出貨',
-        archived: en ? 'Paid' : '已付款',
+        delivered: en ? 'Delivered' : '已送達',
+        archived: en ? 'Archived' : '已封存',
         cancelled: en ? 'Cancelled' : '已取消',
         refunded: en ? 'Refunded' : '已退款',
         '已出貨': en ? 'Shipped' : '已出貨',
@@ -79,6 +81,7 @@ function mapStatusText(o, raw) {
         '已付款': en ? 'Paid' : '已付款',
         '已退款': en ? 'Refunded' : '已退款',
         '未付款': en ? 'Unpaid' : '未付款',
+        '待確認付款': en ? 'Pending Payment' : '待確認付款',
         '已取消': en ? 'Cancelled' : '已取消'
     };
     return map[raw] || raw || '-';
@@ -90,7 +93,9 @@ function mapTimeSlot(o, raw) {
         full_day: en ? 'All Day' : '全日',
         morning: en ? 'Morning (9:00-13:00)' : '上午 (9:00-13:00)',
         afternoon: en ? 'Afternoon (13:00-18:00)' : '下午 (13:00-18:00)',
-        evening: en ? 'Evening (18:00-21:00)' : '晚上 (18:00-21:00)'
+        evening: en ? 'Evening (18:00-21:00)' : '晚上 (18:00-21:00)',
+        specified_time: en ? 'Specified Time Slot' : '指定時段',
+        same_day_express: en ? 'Same-Day Express' : '即日特快'
     };
     return map[raw] || raw || '-';
 }
@@ -275,7 +280,7 @@ function fmtMoney(v) {
 function orderMoneyText(o, v) {
     if (v == null || v === '') return '-';
     var n = Number(v) || 0;
-    if ((o.deliveryArea || '').indexOf('國際') === 0) {
+    if (/^(國際|International)/i.test(o.deliveryArea || '')) {
         return 'US$' + (Math.round(n / 7.8 * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
     return 'HK$' + fmtMoney(n);
@@ -340,7 +345,7 @@ function buildOrderEmailHtml(o) {
     var customer = (o.customerName || '') + (o.customerPhone ? LB + o.customerPhone + RB : '') + (o.customerEmail ? ' · ' + o.customerEmail : '');
     if (!o.customerName && o.recipientName) customer = (o.recipientName || '') + (o.recipientPhone ? LB + o.recipientPhone + RB : '');
     var recipient = (o.recipientName || '') + (o.recipientPhone ? LB + o.recipientPhone + RB : '');
-    var delivery = (o.deliveryDate || '-') + (o.deliveryTime ? LB + o.deliveryTime + RB : '');
+    var delivery = (o.deliveryDate || '-') + (o.deliveryTime ? LB + mapTimeSlot(o, o.deliveryTime) + RB : '');
     var e = function (s) { return (s == null || s === '') ? '-' : s; };
     return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F3EE;"><tr><td style="padding:18px 8px;">'
         + '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;margin:0 auto;background:#fff;border:1px solid #E4E3DD;border-radius:10px;font-family:Arial,Helvetica,\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif;color:#1A1B1C;">'
