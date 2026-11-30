@@ -20,8 +20,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-021</g:id>
@@ -39,8 +40,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-022</g:id>
@@ -57,8 +59,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-023</g:id>
@@ -75,8 +78,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-024</g:id>
@@ -93,8 +97,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-025</g:id>
@@ -111,8 +116,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-026</g:id>
@@ -130,8 +136,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-027</g:id>
@@ -149,8 +156,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-028</g:id>
@@ -168,8 +176,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-030</g:id>
@@ -187,8 +196,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-031</g:id>
@@ -206,8 +216,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-032</g:id>
@@ -225,8 +236,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-033</g:id>
@@ -244,8 +256,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-101</g:id>
@@ -263,8 +276,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-102</g:id>
@@ -282,8 +296,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-103</g:id>
@@ -301,8 +316,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-104</g:id>
@@ -320,8 +336,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-105</g:id>
@@ -339,8 +356,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-106</g:id>
@@ -358,8 +376,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-107</g:id>
@@ -377,8 +396,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-108</g:id>
@@ -396,8 +416,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-109</g:id>
@@ -415,8 +436,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-110</g:id>
@@ -434,8 +456,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-111</g:id>
@@ -453,8 +476,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-112</g:id>
@@ -472,8 +496,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-113</g:id>
@@ -491,8 +516,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-114</g:id>
@@ -510,8 +536,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-115</g:id>
@@ -529,8 +556,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-049</g:id>
@@ -547,8 +575,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-050</g:id>
@@ -565,8 +594,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-051</g:id>
@@ -583,8 +613,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-052</g:id>
@@ -601,8 +632,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-053</g:id>
@@ -619,8 +651,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-054</g:id>
@@ -637,8 +670,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-055</g:id>
@@ -655,8 +689,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-056</g:id>
@@ -673,8 +708,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-057</g:id>
@@ -691,8 +727,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-058</g:id>
@@ -709,8 +746,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-059</g:id>
@@ -727,8 +765,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-060</g:id>
@@ -745,8 +784,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-061</g:id>
@@ -763,8 +803,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-062</g:id>
@@ -781,8 +822,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-063</g:id>
@@ -799,8 +841,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-064</g:id>
@@ -817,8 +860,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-065</g:id>
@@ -835,8 +879,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-066</g:id>
@@ -854,8 +899,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-067</g:id>
@@ -872,8 +918,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-068</g:id>
@@ -891,8 +938,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-069</g:id>
@@ -910,8 +958,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-070</g:id>
@@ -929,8 +978,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-071</g:id>
@@ -948,8 +998,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-072</g:id>
@@ -967,8 +1018,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-073</g:id>
@@ -986,8 +1038,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-074</g:id>
@@ -1005,8 +1058,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-075</g:id>
@@ -1024,8 +1078,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-076</g:id>
@@ -1042,8 +1097,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-077</g:id>
@@ -1060,8 +1116,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-078</g:id>
@@ -1078,8 +1135,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-079</g:id>
@@ -1096,8 +1154,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-081</g:id>
@@ -1115,8 +1174,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-082</g:id>
@@ -1133,8 +1193,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-083</g:id>
@@ -1151,8 +1212,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-085</g:id>
@@ -1170,8 +1232,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-086</g:id>
@@ -1189,8 +1252,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-087</g:id>
@@ -1208,8 +1272,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-088</g:id>
@@ -1227,8 +1292,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-089</g:id>
@@ -1246,8 +1312,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-090</g:id>
@@ -1265,8 +1332,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-091</g:id>
@@ -1284,8 +1352,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-092</g:id>
@@ -1303,8 +1372,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-093</g:id>
@@ -1322,8 +1392,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-094</g:id>
@@ -1341,8 +1412,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-095</g:id>
@@ -1360,8 +1432,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-096</g:id>
@@ -1379,8 +1452,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-098</g:id>
@@ -1398,8 +1472,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-100</g:id>
@@ -1417,8 +1492,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-116</g:id>
@@ -1436,8 +1512,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-117</g:id>
@@ -1455,8 +1532,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-118</g:id>
@@ -1474,8 +1552,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-119</g:id>
@@ -1493,8 +1572,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-120</g:id>
@@ -1512,8 +1592,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-122</g:id>
@@ -1530,8 +1611,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-123</g:id>
@@ -1549,8 +1631,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-125</g:id>
@@ -1568,8 +1651,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-127</g:id>
@@ -1587,8 +1671,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-128</g:id>
@@ -1606,8 +1691,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-129</g:id>
@@ -1625,8 +1711,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-130</g:id>
@@ -1644,8 +1731,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>RSP-132</g:id>
@@ -1663,8 +1751,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-355</g:id>
@@ -1681,8 +1770,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-356</g:id>
@@ -1699,8 +1789,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-357</g:id>
@@ -1717,8 +1808,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-358</g:id>
@@ -1735,8 +1827,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-359</g:id>
@@ -1753,8 +1846,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-360</g:id>
@@ -1771,8 +1865,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-368</g:id>
@@ -1790,8 +1885,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-371</g:id>
@@ -1808,8 +1904,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-372</g:id>
@@ -1826,8 +1923,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-373</g:id>
@@ -1845,8 +1943,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-375</g:id>
@@ -1864,8 +1963,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-377</g:id>
@@ -1883,8 +1983,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-378</g:id>
@@ -1902,8 +2003,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-379</g:id>
@@ -1921,8 +2023,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-380</g:id>
@@ -1940,8 +2043,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-381</g:id>
@@ -1959,8 +2063,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-382</g:id>
@@ -1978,8 +2083,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-383</g:id>
@@ -1997,8 +2103,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-384</g:id>
@@ -2016,8 +2123,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-385</g:id>
@@ -2035,8 +2143,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-386</g:id>
@@ -2054,8 +2163,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-387</g:id>
@@ -2072,8 +2182,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-388</g:id>
@@ -2090,8 +2201,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-389</g:id>
@@ -2109,8 +2221,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-390</g:id>
@@ -2128,8 +2241,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-391</g:id>
@@ -2146,8 +2260,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-392</g:id>
@@ -2165,8 +2280,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-393</g:id>
@@ -2184,8 +2300,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-394</g:id>
@@ -2202,8 +2319,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-395</g:id>
@@ -2220,8 +2338,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-396</g:id>
@@ -2238,8 +2357,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-397</g:id>
@@ -2256,8 +2376,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-398</g:id>
@@ -2274,8 +2395,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-399</g:id>
@@ -2292,8 +2414,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-400</g:id>
@@ -2311,8 +2434,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-401</g:id>
@@ -2330,8 +2454,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-402</g:id>
@@ -2348,8 +2473,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-403</g:id>
@@ -2366,8 +2492,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-404</g:id>
@@ -2385,8 +2512,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-405</g:id>
@@ -2404,8 +2532,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-406</g:id>
@@ -2423,8 +2552,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-407</g:id>
@@ -2441,8 +2571,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
     <item>
       <g:id>PROD-408</g:id>
@@ -2459,8 +2590,9 @@
       <g:shipping>
         <g:country>HK</g:country>
         <g:service>Standard Delivery</g:service>
-        <g:price>150.00 HKD</g:price>
+        <g:price>90.00 HKD</g:price>
       </g:shipping>
+      <g:free_shipping_threshold>600 HKD</g:free_shipping_threshold>
     </item>
   </channel>
 </rss>

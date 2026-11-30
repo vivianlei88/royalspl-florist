@@ -525,7 +525,7 @@
             const data = {
                 "@context": "https://schema.org",
                 "@type": "Product",
-                "name": (product.name_en || product.name_zh) || product.name_en || "RoyalSpl Florist Floral Products",
+                "name": product.name_en || product.name_zh || "RoyalSpl Florist Floral Products",
                 "image": productImages.length > 0 ? productImages : ["https://www.royalspl.shop/assets/og-share.jpg"],
                 "description": product.description_en || product.description || "RoyalSpl Florist premium floral products, fresh flowers, Hong Kong delivery.",
                 "brand": {
