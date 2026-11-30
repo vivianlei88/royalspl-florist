@@ -547,7 +547,7 @@
                 cartTotal += item.price * item.quantity;
                 return {
                     item_id: item.productId,
-                    item_name: item.name,
+                    item_name: item.nameEn || item.name,
                     price: item.price,
                     quantity: item.quantity
                 };

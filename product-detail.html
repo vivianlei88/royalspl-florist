@@ -548,11 +548,6 @@
                 "priceCurrency": "HKD",
                 "price": getCurrentPrice() || product.price || 0,
                 "availability": isPreorder ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
-                "inventoryLevel": {
-                    "@type": "QuantitativeValue",
-                    "value": 9999,
-                    "unitCode": "C62"
-                },
                 "hasMerchantReturnPolicy": {
                     "@type": "MerchantReturnPolicy",
                     "applicableCountry": "HK",
@@ -720,12 +715,13 @@
             }
             html += '</div>';
             if (productImages.length > 1) {
+                var fallbackImg = productImages.find(function(u) { return !/\.mp4(\?|$)/i.test(u); }) || productImages[0];
                 html += '<div class="detail-thumbs">';
                 for (var ti = 0; ti < productImages.length; ti++) {
                     var isVid = /\.mp4(\?|$)/i.test(productImages[ti]);
                     html += '<div class="thumb-item' + (ti === 0 ? ' active' : '') + '" onclick="selectProductImage(' + ti + ')">';
                     if (isVid) {
-                        html += '<img src="' + productImages[0] + '" alt="視頻縮圖" loading="lazy" style="opacity:0.6;"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,0.5);">&#9658;</span>';
+                        html += '<img src="' + fallbackImg + '" alt="視頻縮圖" loading="lazy" style="opacity:0.6;"><span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,0.5);">&#9658;</span>';
                     } else {
                         html += '<img src="' + productImages[ti] + '" alt="' + product.name_zh + ' 細圖 ' + (ti+1) + '" loading="lazy">';
                     }
@@ -1058,7 +1054,12 @@
             var scored = allProducts.map(function(p) {
                 var score = 0;
 
-                if (p.category && currentProduct.category && p.category === currentProduct.category) {
+                var sameCat = false;
+                if (p.category_ids && currentProduct.category_ids) {
+                    sameCat = p.category_ids.some(function(id) { return currentProduct.category_ids.indexOf(id) > -1; });
+                }
+                if (!sameCat && p.category && currentProduct.category) { sameCat = p.category === currentProduct.category; }
+                if (sameCat) {
                     score += 4;
                 }
                 if (p.tags && currentProduct.tags) {
@@ -1087,7 +1088,8 @@
                 var relatedToViewed = viewedIds.some(function(vid) {
                     var viewedProduct = allProducts.find(function(x) { return x.id === vid; });
                     if (!viewedProduct) return false;
-                    if (p.category && viewedProduct.category && p.category === viewedProduct.category) return true;
+                    if (p.category_ids && viewedProduct.category_ids && p.category_ids.some(function(id) { return viewedProduct.category_ids.indexOf(id) > -1; })) return true;
+                    if (!p.category_ids && p.category && viewedProduct.category && p.category === viewedProduct.category) return true;
                     if (p.tags && viewedProduct.tags) {
                         return p.tags.some(function(t) { return viewedProduct.tags.indexOf(t) > -1; });
                     }
@@ -1270,7 +1272,7 @@
     // 简单 Markdown 解析
     function parseMarkdown(text) {
         if (!text) return '';
-        let html = text;
+        var html = text;
         // 标题
         html = html.replace(/^### (.+)$/gm, '<h4 style="font-size:15px;font-weight:600;margin:15px 0 8px;">$1</h4>');
         html = html.replace(/^## (.+)$/gm, '<h3 style="font-size:17px;font-weight:600;margin:18px 0 10px;">$1</h3>');
@@ -1279,11 +1281,31 @@
         html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
         // 引用
         html = html.replace(/^> (.+)$/gm, '<blockquote style="border-left:3px solid #ddd;padding-left:12px;color:#666;margin:10px 0;font-style:italic;">$1</blockquote>');
-        // 有序列表
-        html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:5px 0;">$1</li>');
-        // 换行
+        // 列表：按行分组，连续列表项包裹进 <ol>/<ul>
+        var lines = html.split('\n');
+        var out = [];
+        var listType = null;
+        function closeList() { if (listType) { out.push('</' + listType + '>'); listType = null; } }
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            var ol = line.match(/^\d+\. (.+)$/);
+            var ul = line.match(/^[-*] (.+)$/);
+            if (ol) {
+                if (listType !== 'ol') { closeList(); out.push('<ol style="margin:0 0 12px 18px;padding:0;">'); listType = 'ol'; }
+                out.push('<li style="margin:5px 0;">' + ol[1] + '</li>');
+            } else if (ul) {
+                if (listType !== 'ul') { closeList(); out.push('<ul style="margin:0 0 12px 18px;padding:0;">'); listType = 'ul'; }
+                out.push('<li style="margin:5px 0;">' + ul[1] + '</li>');
+            } else {
+                closeList();
+                out.push(line);
+            }
+        }
+        closeList();
+        html = out.join('\n');
+        // 标签之间不插入 <br>，其余换行转为 <br>
+        html = html.replace(/\n(?=<\/?(?:ol|ul|li|h2|h3|h4|blockquote))/g, '');
         html = html.replace(/\n/g, '<br>');
-        // 清理多余的br
         html = html.replace(/(<br>\s*){3,}/g, '<br><br>');
         return html;
     }
