@@ -522,9 +522,24 @@
             try {
                 var vRes = await supabaseClient.from('product_variants').select('*').eq('product_id', currentProduct.id).order('id');
                 productVariants = (vRes && vRes.data) || [];
+                var jsonVariants = currentProduct.variants || [];
+                productVariants.forEach(function(v, idx){
+                    var jv = jsonVariants[idx];
+                    var img = jv ? (jv.variant_image || '') : '';
+                    if (!img) {
+                        for (var ji = 0; ji < jsonVariants.length; ji++) {
+                            var x = jsonVariants[ji];
+                            if (x && x.variant_name && v.variant_name && (v.variant_name.indexOf(x.variant_name) === 0 || x.variant_name.indexOf(v.variant_name) === 0)) {
+                                img = x.variant_image || ''; break;
+                            }
+                        }
+                    }
+                    v.variant_image = img;
+                });
             } catch (e2) { productVariants = []; }
             selectedVariantIndex = productVariants.length > 0 ? 0 : -1;
             renderProductDetail(currentProduct);
+            if (selectedVariantIndex >= 0) applyVariantImage(selectedVariantIndex);
         } catch (err) {
             console.error('載入商品失敗:', err);
             container.innerHTML = '<div style="text-align:center;padding:60px;">❌ 載入失敗</div>';
@@ -745,6 +760,7 @@
             }
             html += '</div>';
             window.currentProductImages = productImages;
+            window.baseProductImages = productImages.slice();
             window.currentImageIndex = 0;
         } else {
             html += '<div class="detail-image-area"><span class="detail-emoji">' + (product.emoji || '') + '<\/span><\/div>';
@@ -776,7 +792,9 @@
         if (productVariants.length > 0) {
             html += '<div class="variant-selector"><p class="variant-label">選擇規格<\/p>';
             for (var vi = 0; vi < productVariants.length; vi++) {
-                html += '<button type="button" class="variant-option' + (vi === selectedVariantIndex ? ' active' : '') + '" onclick="selectVariant(' + vi + ')">' + productVariants[vi].variant_name + ' — ' + siteMoney(productVariants[vi].variant_price) + '<\/button>';
+                var vOpt = productVariants[vi];
+                var vthumb = vOpt.variant_image ? '<img src="' + vOpt.variant_image + '" style="width:24px;height:24px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;">' : '';
+                html += '<button type="button" class="variant-option' + (vi === selectedVariantIndex ? ' active' : '') + '" onclick="selectVariant(' + vi + ')">' + vthumb + vOpt.variant_name + ' — ' + siteMoney(vOpt.variant_price) + '<\/button>';
             }
             html += '<\/div>';
         }
@@ -1160,7 +1178,21 @@
         for (var oi = 0; oi < opts.length; oi++) { opts[oi].classList.toggle('active', oi === i); }
         var priceEl = document.querySelector('.detail-price');
         if (priceEl) priceEl.textContent = siteMoney(getCurrentPrice());
+        applyVariantImage(i);
         updateTotal();
+    }
+
+    function applyVariantImage(i) {
+        var v = productVariants[i];
+        var img = v && v.variant_image ? v.variant_image : '';
+        var base = window.baseProductImages || [];
+        if (img) {
+            window.currentProductImages = [img];
+        } else {
+            window.currentProductImages = base.slice();
+        }
+        window.currentImageIndex = 0;
+        if (typeof updateProductImageDisplay === 'function') updateProductImageDisplay();
     }
 
     function changeQuantity(delta) {

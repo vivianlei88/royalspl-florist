@@ -659,6 +659,8 @@
     var allOrders = [];
     var uploadedImages = [];
     var variants = [];
+    var variantImageMap = {};
+    var currentEditJsonVariants = [];
     var selectedAddons = [];
     var selectedTags = [];
     var addonUploadedImage = '';
@@ -5438,6 +5440,9 @@ function renderTrafficSources(visitors) {
         document.getElementById('category').value = catNames.join(', ');
         document.getElementById('category_id').value = catIds.length > 0 ? catIds[0] : '';
         setCategoryDisplay(catNames);
+        variantImageMap = {};
+        currentEditJsonVariants = p.variants || [];
+        currentEditJsonVariants.forEach(function(v){ if (v && v.variant_name) { variantImageMap[v.variant_name] = v.variant_image || ''; } });
         toggleDeliveryDays(); loadStyleTags(); loadAllTags(); renderUploadedImages(); renderAddonsCheckbox(); loadVariants(p.id); initUploadArea();
     }
     function initUploadArea() { var ua = document.getElementById('uploadArea'); var fi = document.getElementById('fileInput'); if (ua && fi) { ua.onclick = function() { fi.click(); }; fi.onchange = function() { handleUploadFiles(this.files); }; ua.addEventListener('dragover', function(e) { e.preventDefault(); }); ua.addEventListener('drop', function(e) { e.preventDefault(); handleUploadFiles(e.dataTransfer.files); }); } }
@@ -5498,9 +5503,42 @@ function renderTrafficSources(visitors) {
         }
     }
 
-    function addVariantRow() { variants.push({ name: '', price: '' }); renderVariants(); }
+    function addVariantRow() { variants.push({ name: '', price: '', image: '' }); renderVariants(); }
     function removeVariant(i) { variants.splice(i, 1); renderVariants(); }
-    function renderVariants() { var c = document.getElementById('variantsList'); if (!c) return; var h = ''; for (var i = 0; i < variants.length; i++) { h += '<div class="variant-row"><input type="text" placeholder="尺寸名稱（如 S / 標準 / L）" value="' + variants[i].name + '" onchange="variants[' + i + '].name=this.value"><input type="number" placeholder="價格" value="' + variants[i].price + '" onchange="variants[' + i + '].price=this.value"><button class="btn btn-danger btn-small" onclick="removeVariant(' + i + ')">刪除</button></div>'; } c.innerHTML = h; }
+    function setVariantImage(i, val) { variants[i].image = (val || '').trim(); }
+    function removeVariantImage(i) { variants[i].image = ''; renderVariants(); }
+    async function handleVariantUpload(i, input) {
+        var file = input.files && input.files[0];
+        if (!file) return;
+        var fd = new FormData(); fd.append('file', file);
+        try {
+            var res = await fetch('/r2-upload', { method: 'POST', body: fd });
+            var data = await res.json();
+            if (data.url) { variants[i].image = data.url; renderVariants(); }
+        } catch (e) {}
+    }
+    function renderVariants() {
+        var c = document.getElementById('variantsList'); if (!c) return;
+        var h = '';
+        for (var i = 0; i < variants.length; i++) {
+            var v = variants[i];
+            var thumb = v.image
+                ? '<img src="' + v.image + '" style="width:56px;height:56px;object-fit:cover;border-radius:6px;" alt="規格圖">'
+                : '<div style="width:56px;height:56px;border:1px dashed #ccc;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:11px;">無圖</div>';
+            h += '<div class="variant-row" style="flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;padding:10px;border:1px solid #eee;border-radius:8px;">'
+                + '<input type="text" placeholder="尺寸名稱（如 標準 / Large / XL）" value="' + v.name + '" onchange="variants[' + i + '].name=this.value" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid #1A1A1A;border-radius:5px;">'
+                + '<input type="number" placeholder="價格" value="' + v.price + '" onchange="variants[' + i + '].price=this.value" style="width:110px;padding:10px 12px;border:1px solid #1A1A1A;border-radius:5px;">'
+                + '<div style="display:flex;align-items:center;gap:8px;">' + thumb
+                + '<button type="button" class="btn btn-secondary btn-small" onclick="document.getElementById(\'variantFile_' + i + '\').click()">上傳圖片</button>'
+                + '<input type="file" id="variantFile_' + i + '" accept="image/*" style="display:none;" onchange="handleVariantUpload(' + i + ',this)">'
+                + (v.image ? '<button type="button" class="btn btn-danger btn-small" onclick="removeVariantImage(' + i + ')">移除圖</button>' : '')
+                + '</div>'
+                + '<input type="text" placeholder="規格圖片網址（可選）" value="' + (v.image || '') + '" onchange="setVariantImage(' + i + ',this.value)" style="flex:1;min-width:160px;padding:10px 12px;border:1px solid #1A1A1A;border-radius:5px;">'
+                + '<button class="btn btn-danger btn-small" onclick="removeVariant(' + i + ')">刪除</button>'
+                + '</div>';
+        }
+        c.innerHTML = h;
+    }
     async function renderAddonsCheckbox() {
         var c = document.getElementById('addonsCheckboxList');
         if (!c) return;
@@ -5637,7 +5675,22 @@ function renderTrafficSources(visitors) {
         }
     }
     function toggleDeliveryDays() { var el = document.getElementById('deliveryDaysGroup'); if (el) el.style.display = document.getElementById('stock').value === '預訂' ? 'block' : 'none'; }
-    async function loadVariants(productId) { variants = []; try { var r = await supabaseClient.from('product_variants').select('*').eq('product_id', productId); if (r.data) { for (var i = 0; i < r.data.length; i++) { variants.push({ name: r.data[i].variant_name, price: r.data[i].variant_price }); } } } catch (e) {} renderVariants(); }
+    async function loadVariants(productId) {
+        variants = [];
+        try {
+            var r = await supabaseClient.from('product_variants').select('*').eq('product_id', productId);
+            if (r.data) {
+                for (var i = 0; i < r.data.length; i++) {
+                    var vname = r.data[i].variant_name;
+                    var jv = currentEditJsonVariants[i];
+                    var img = jv ? (jv.variant_image || '') : '';
+                    if (!img) img = variantImageMap[vname] || '';
+                    variants.push({ name: vname, price: r.data[i].variant_price, image: img });
+                }
+            }
+        } catch (e) {}
+        renderVariants();
+    }
     
     // ========== 分類選擇器（多選） ==========
     var allCategories = [];
@@ -5862,7 +5915,8 @@ function setShippingScope(v) {
             slug: (document.getElementById('productSlug') && document.getElementById('productSlug').value.trim()) ? document.getElementById('productSlug').value.trim() : null, 
             image_url: uploadedImages.length > 0 ? uploadedImages[0] : null,
             images: uploadedImages,
-            linked_addons: selectedAddons
+            linked_addons: selectedAddons,
+            variants: variants.filter(function(v){ return v.name && v.price; }).map(function(v){ return { is_active: true, variant_name: v.name, variant_price: parseFloat(v.price), variant_image: v.image || '' }; })
         };
         if (!data.name_zh || !data.price) { showToast('請填寫必要欄位'); return; }
         try {
