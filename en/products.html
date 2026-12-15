@@ -548,6 +548,18 @@
     var searchKeyword = '';
     var currentSort = 'default';
 
+    // Same-day flowers category (ID 9) defaults to price: low to high
+    function isSameDayCategory(name) {
+        return name === '即日鮮花' || name === 'SAME-DAY FLOWERS' || name === '9';
+    }
+    function applyCategoryDefaultSort() {
+        if (isSameDayCategory(selectedCategory)) {
+            currentSort = 'price_asc';
+            var ss = document.getElementById('sortSelect');
+            if (ss) ss.value = 'price_asc';
+        }
+    }
+
     var tagDimensions = {
         '場景用途': [],
         '核心花材': [],
@@ -782,6 +794,14 @@
                 for (var i2 = 0; i2 < catNames.length; i2++) { if (catNames[i2].raw === n) return catNames[i2].display; }
                 return n; 
             }, 'All ▾', 'Hide ▴');
+            // 數字分類ID轉名稱（初始化時 allCategories 尚未就緒，此處補轉）
+            if (/^\d+$/.test(selectedCategory)) {
+                var cid0 = parseInt(selectedCategory, 10);
+                for (var ci0 = 0; ci0 < categories.length; ci0++) {
+                    if (categories[ci0].id === cid0) { selectedCategory = categories[ci0].name_zh; break; }
+                }
+            }
+            applyCategoryDefaultSort();
             // 分類映射就緒後，若 URL 已帶選定分類則重新渲染（避免競態：products 先載入而 categoryIdMap 未就緒時顯示 0 款）
             if (selectedCategory) { updateFilterUI(); renderProducts(); }
             updateDynamicSeo();
@@ -983,6 +1003,7 @@
                 if (foundName) selectedCategory = foundName;
             }
         }
+        applyCategoryDefaultSort();
         updateDynamicSeo();
         loadProducts();
         updateCartBadge();
