@@ -1126,7 +1126,7 @@
                     (unreadCount > 0 ? '<span style="background:#ff4444;color:white;font-size:10px;padding:2px 6px;border-radius:10px;">' + unreadCount + '</span>' : '') +
                     '</div>' +
                     '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + (s.current_page || '未知頁面').substring(0, 30) + '</div>' +
-                    '<div style="font-size:11px;color:#bbb;">' + new Date(s.last_message_at).toLocaleString('zh-HK') + '</div></div>';
+                    '<div style="font-size:11px;color:#bbb;">' + new Date(s.last_message_at).toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) + '</div></div>';
             }
             container.innerHTML = html;
         } catch (e) {
@@ -1195,7 +1195,7 @@
                 
                 html += '<div style="display:flex;justify-content:' + align + ';margin-bottom:12px;">' +
                     '<div style="max-width:70%;">' +
-                    '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + label + ' · ' + new Date(m.created_at).toLocaleTimeString('zh-HK') + '</div>' +
+                    '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + label + ' · ' + new Date(m.created_at).toLocaleTimeString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) + '</div>' +
                     '<div style="background:' + bgColor + ';color:' + textColor + ';padding:10px 15px;border-radius:12px;font-size:13px;line-height:1.5;word-break:break-word;">' + (m.content || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>') + '</div></div></div>';
             });
             container.innerHTML = html;
@@ -2694,7 +2694,7 @@
             var blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = tableName + '_backup_' + new Date().toISOString().slice(0,10) + '.json';
+            a.download = tableName + '_backup_' + hkDateStr(new Date()) + '.json';
             a.click();
             showToast('備份成功：' + data.length + ' 條記錄');
         } catch(e) { alert('備份失敗: ' + e.message); }
@@ -2712,7 +2712,7 @@
         var blob = new Blob([JSON.stringify(allData, null, 2)], {type: 'application/json'});
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'full_backup_' + new Date().toISOString().slice(0,10) + '.json';
+        a.download = 'full_backup_' + hkDateStr(new Date()) + '.json';
         a.click();
         showToast('全部數據備份成功');
     }
@@ -3980,6 +3980,24 @@ staticPages.forEach(page => {
         }
     }
 
+    // ===== 香港時間(UTC+8，無夏令時)口徑，不依賴瀏覽器本地時區 =====
+    var HK_OFFSET_MS = 8 * 3600 * 1000;
+    // 記錄時間(ISO 字串 / Date) -> 香港日期串 YYYY-MM-DD
+    function hkDateStr(iso) {
+        if (!iso) return '';
+        var d = (iso instanceof Date) ? iso : new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return new Date(d.getTime() + HK_OFFSET_MS).toISOString().slice(0, 10);
+    }
+    // daysAgo 天前的香港零點 -> UTC Date（daysAgo=0 為今天香港零點）
+    function hkMidnightDate(daysAgo) {
+        var now = new Date();
+        var hk = new Date(now.getTime() + HK_OFFSET_MS);
+        hk.setUTCDate(hk.getUTCDate() - (daysAgo || 0));
+        var y = hk.getUTCFullYear(), m = hk.getUTCMonth(), day = hk.getUTCDate();
+        return new Date(Date.UTC(y, m, day) - HK_OFFSET_MS);
+    }
+
     function formatNotificationTime(isoString) {
         var d = new Date(isoString);
         var now = new Date();
@@ -3987,7 +4005,7 @@ staticPages.forEach(page => {
         if (diff < 60) return '剛剛';
         if (diff < 3600) return Math.floor(diff / 60) + '分鐘前';
         if (diff < 86400) return Math.floor(diff / 3600) + '小時前';
-        return d.toLocaleDateString();
+        return d.toLocaleDateString('zh-HK', { timeZone: 'Asia/Hong_Kong' });
     }
 
     // ==================== 在線訪客頁面 ====================
@@ -4005,8 +4023,7 @@ staticPages.forEach(page => {
 
         try {
             var fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-            var todayStart = new Date();
-            todayStart.setHours(0, 0, 0, 0);
+            var todayStart = hkMidnightDate(0);
 
             var [onlineResult, todayResult, allResult] = await Promise.all([
                 supabaseClient.from('visitor_logs').select('*').gte('created_at', fiveMinutesAgo).order('created_at', { ascending: false }),
@@ -4115,7 +4132,7 @@ staticPages.forEach(page => {
                 if (!ts) return false;
                 var t = new Date(ts).getTime();
                 if (range === 'all') return true;
-                if (range === 'today') { var d = new Date(); d.setHours(0, 0, 0, 0); return t >= d.getTime(); }
+                if (range === 'today') { return t >= hkMidnightDate(0).getTime(); }
                 var days = parseInt(range, 10);
                 return now - t < days * 86400000;
             }
@@ -4135,7 +4152,7 @@ staticPages.forEach(page => {
                 return ms.length > 0;
             });
 
-            var todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+            var todayStart = hkMidnightDate(0);
             var todaySessions = 0, todayMsgCount = 0, unreadSessions = 0;
             sessions.forEach(function(s) {
                 var ms = chatLogMessages[s.session_id] || [];
@@ -4219,7 +4236,7 @@ staticPages.forEach(page => {
             var label = isUser ? '訪客' : (isAdmin ? '管理員' : 'AI客服');
             html += '<div style="display:flex;justify-content:' + align + ';margin-bottom:12px;">' +
                 '<div style="max-width:70%;">' +
-                '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + label + ' · ' + new Date(m.created_at).toLocaleString('zh-HK') + '</div>' +
+                '<div style="font-size:11px;color:#999;margin-bottom:3px;">' + label + ' · ' + new Date(m.created_at).toLocaleString('zh-HK', { timeZone: 'Asia/Hong_Kong' }) + '</div>' +
                 '<div style="background:' + bgColor + ';color:' + textColor + ';padding:10px 15px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word;">' + escLog(m.content || '').replace(/\n/g, '<br>') + '</div></div></div>';
         });
         container.innerHTML = html;
@@ -4424,9 +4441,7 @@ staticPages.forEach(page => {
     async function loadAnalyticsStats() {
         try {
             var rawDays = document.getElementById('analyticsRange').value; var days = parseInt(rawDays); if (isNaN(days) || days < 0) days = 7;
-            var start = new Date();
-            start.setDate(start.getDate() - days);
-            start.setHours(0, 0, 0, 0);
+            var start = hkMidnightDate(days);
             var startStr = start.toISOString();
             var rangeText = days === 0 ? '當天' : '最近' + days + '天';
 
@@ -4479,9 +4494,7 @@ staticPages.forEach(page => {
     // 加载分析数据
     async function loadAnalyticsData() {
         var rawDays = document.getElementById('analyticsRange').value; var days = parseInt(rawDays); if (isNaN(days) || days < 0) days = 7;
-        var startDate = new Date();
-        startDate.setDate(startDate.getDate() - days);
-        startDate.setHours(0, 0, 0, 0);
+        var startDate = hkMidnightDate(days);
         var startStr = startDate.toISOString();
 
         // 同步刷新顶部三個範圍統計卡片
@@ -4507,14 +4520,14 @@ staticPages.forEach(page => {
         var orderData = [];
         
         var dayList = (days === 0) ? [0] : Array.from({length: days}, function(_, k) { return days - 1 - k; }); dayList.forEach(function(i) {
-            var d = new Date();
-            d.setDate(d.getDate() - i);
-            var dateStr = d.toISOString().slice(0, 10);
-            labels.push((d.getMonth() + 1) + '/' + d.getDate());
-            
+            var d = hkMidnightDate(i);
+            var hk = new Date(d.getTime() + HK_OFFSET_MS);
+            var dateStr = hk.toISOString().slice(0, 10);
+            labels.push((hk.getUTCMonth() + 1) + '/' + hk.getUTCDate());
+
             var daySales = 0, dayOrders = 0;
             orders.forEach(function(o) {
-                if (o.created_at && o.created_at.slice(0, 10) === dateStr) {
+                if (o.created_at && hkDateStr(o.created_at) === dateStr) {
                     dayOrders++;
                     var s = o.status || '';
                     if (s === 'paid' || s === 'completed' || s === 'shipped' || s === 'delivered') {
@@ -4609,7 +4622,7 @@ staticPages.forEach(page => {
             if (v.created_at) {
                 try {
                     var d = new Date(v.created_at);
-                    var hkHour = (d.getUTCHours() + 8) % 24;
+                    var hkHour = new Date(d.getTime() + HK_OFFSET_MS).getUTCHours();
                     hourCount[hkHour]++;
                 } catch(e) {}
             }
@@ -6897,7 +6910,7 @@ function setShippingScope(v) {
             var lastDate = '';
             for (var i = 0; i < orders.length; i++) {
                 var o = orders[i];
-                var orderDate = (o.created_at || '').slice(0,10);
+                var orderDate = hkDateStr(o.created_at);
                 var dateDisplay = orderDate ? orderDate.slice(5).replace('-','月') + '日' : '';
                 
                 // 按日期分組
@@ -6968,7 +6981,7 @@ function setShippingScope(v) {
             }
             h += '<tr><td class="checkbox-col"><input type="checkbox" class="order-check" value="' + o.id + '"></td>';
             h += '<td style="width:60px;"><div style="width:50px;height:50px;border-radius:6px;overflow:hidden;background:#f5f5f5;display:flex;align-items:center;justify-content:center;">' + (productImg ? '<img src="' + productImg + '" style="width:100%;height:100%;object-fit:cover;">' : '<span style="color:#ccc;font-size:11px;">無圖</span>') + '</div></td>';
-            h += '<td>' + o.order_code + '</td><td>' + (o.created_at || '').slice(0,10) + '</td><td>' + (o.delivery_date || '-') + '</td><td>' + o.recipient_name + '</td><td>' + o.recipient_phone + '</td><td>HK$' + o.total_amount + (o.refund_status ? '<div style="font-size:11px;color:#c0392b;font-weight:600;">已退 HK$' + (o.refund_amount || 0) + '</div>' : '') + '</td>';
+            h += '<td>' + o.order_code + '</td><td>' + hkDateStr(o.created_at) + '</td><td>' + (o.delivery_date || '-') + '</td><td>' + o.recipient_name + '</td><td>' + o.recipient_phone + '</td><td>HK$' + o.total_amount + (o.refund_status ? '<div style="font-size:11px;color:#c0392b;font-weight:600;">已退 HK$' + (o.refund_amount || 0) + '</div>' : '') + '</td>';
             h += '<td><select onchange="updateOrderStatus(' + o.id + ', this.value)" style="padding:5px;border:1px solid #1A1A1A;border-radius:3px;"><option value="unpaid"' + (o.status === 'unpaid' ? ' selected' : '') + '>未付款</option><option value="pending_payment"' + (o.status === 'pending_payment' ? ' selected' : '') + '>待確認付款</option><option value="paid"' + (o.status === 'paid' ? ' selected' : '') + '>已付款</option><option value="shipped"' + (o.status === 'shipped' ? ' selected' : '') + '>已出貨</option><option value="delivered"' + (o.status === 'delivered' ? ' selected' : '') + '>已送達</option><option value="refunded"' + (o.status === 'refunded' ? ' selected' : '') + '>已退款</option></select></td>';
             var actionBtns = '<button class="btn btn-secondary btn-small" onclick="openOrderDetail(' + o.id + ')">詳情</button> ';
             actionBtns += '<button class="btn btn-secondary btn-small" onclick="downloadOrderPDFById(' + o.id + ')">PDF</button> ';
@@ -7708,7 +7721,7 @@ function setShippingScope(v) {
         w.document.write('<h1>RoyalSpl Florist 訂單確認</h1>');
         w.document.write('<div class="info">');
         w.document.write('<div><b>訂單編號：</b>' + o.order_code + '</div>');
-        w.document.write('<div><b>訂購日期：</b>' + (o.created_at || '').slice(0,10) + '</div>');
+        w.document.write('<div><b>訂購日期：</b>' + hkDateStr(o.created_at) + '</div>');
         w.document.write('<div><b>送貨日期：</b>' + (o.delivery_date || '-') + '</div>');
         w.document.write('<div><b>收件人：</b>' + (o.recipient_name || '-') + '</div>');
         w.document.write('<div><b>電話：</b>' + (o.recipient_phone || '-') + '</div>');
@@ -7746,7 +7759,7 @@ function setShippingScope(v) {
         w.document.write('<h1>RoyalSpl Florist</h1>');
         w.document.write('<div class="subtitle">購物收據</div>');
         w.document.write('<div class="row"><span>收據編號</span><span>' + o.order_code + '</span></div>');
-        w.document.write('<div class="row"><span>日期</span><span>' + (o.created_at || '').slice(0,10) + '</span></div>');
+        w.document.write('<div class="row"><span>日期</span><span>' + hkDateStr(o.created_at) + '</span></div>');
         w.document.write('<div class="row"><span>付款方式</span><span>' + (o.payment_method === 'fps' ? '轉數快 FPS' : o.payment_method === 'card' ? '信用卡/Apple Pay' : '-') + '</span></div>');
         if (o.fps_ref) {
             w.document.write('<div class="row"><span>交易編號</span><span>' + o.fps_ref + '</span></div>');
@@ -7848,11 +7861,7 @@ function setShippingScope(v) {
         var deliveryTime = timeSlotMap[o.delivery_time_slot] || o.delivery_time_slot || '-';
         
         // 下单日期格式化
-        var orderDate = '-';
-        if (o.created_at) {
-            var d = new Date(o.created_at);
-            orderDate = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-        }
+        var orderDate = hkDateStr(o.created_at) || '-';
         
         var names = (o.product_names || '').split('|').filter(Boolean);
         var images = (o.product_images || '').split('|').filter(Boolean);
@@ -8127,7 +8136,7 @@ function setShippingScope(v) {
         var blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = 'orders_' + new Date().toISOString().slice(0,10) + '.csv';
+        a.download = 'orders_' + hkDateStr(new Date()) + '.csv';
         a.click();
     }
 
@@ -8377,8 +8386,8 @@ function setShippingScope(v) {
                 var statusTextColor = m.member_status === 'active' ? '#27ae60' : '#999';
                 html += '<td style="padding:12px 6px;"><span style="padding:3px 10px;border-radius:12px;font-size:12px;background:' + statusColor + ';color:' + statusTextColor + ';">' + (m.member_status || 'active') + '</span></td>';
                 html += '<td style="padding:12px 6px;word-break:break-all;">' + (m.tags || '-') + '</td>';
-                html += '<td style="padding:12px 6px;color:#888;word-break:break-all;">' + (m.last_active || '').slice(0, 10) + '</td>';
-                html += '<td style="padding:12px 6px;color:#888;">' + (m.created_at || '').slice(0, 10) + '</td>';
+                html += '<td style="padding:12px 6px;color:#888;word-break:break-all;">' + hkDateStr(m.last_active) + '</td>';
+                html += '<td style="padding:12px 6px;color:#888;">' + hkDateStr(m.created_at) + '</td>';
                 html += '</tr>';
             });
         }
@@ -8494,7 +8503,7 @@ function setShippingScope(v) {
                 var color = log.points > 0 ? '#27ae60' : '#e74c3c';
                 var txt = (log.points > 0 ? '+' : '') + log.points;
                 h += '<tr style="border-bottom:1px solid #eee;">';
-                h += '<td style="padding:8px;">' + (log.created_at || '').slice(0, 10) + '</td>';
+                h += '<td style="padding:8px;">' + hkDateStr(log.created_at) + '</td>';
                 h += '<td style="padding:8px;text-align:right;font-weight:600;color:' + color + ';">' + txt + '</td>';
                 h += '<td style="padding:8px;color:#666;">' + (log.description || '-') + '</td>';
                 h += '</tr>';
@@ -8783,7 +8792,7 @@ function setShippingScope(v) {
         var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         var link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = 'members_' + new Date().toISOString().slice(0, 10) + '.csv';
+        link.download = 'members_' + hkDateStr(new Date()) + '.csv';
         link.click();
     }
 
@@ -9982,7 +9991,7 @@ function setShippingScope(v) {
                 const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
-                link.download = 'members_' + new Date().toISOString().slice(0,10) + '.csv';
+                link.download = 'members_' + hkDateStr(new Date()) + '.csv';
                 link.click();
             };
 
@@ -10106,8 +10115,8 @@ function setShippingScope(v) {
                                     React.createElement('span', { style: { padding: '3px 10px', borderRadius: '12px', fontSize: '12px', background: m.member_status === 'active' ? '#e8f5e9' : '#f5f5f5', color: m.member_status === 'active' ? '#27ae60' : '#999' } }, m.member_status || 'active')
                                 ),
                                 React.createElement('td', { style: { padding: '12px 8px' } }, m.tags || '-'),
-                                React.createElement('td', { style: { padding: '12px 8px', color: '#888' } }, (m.last_active || '').slice(0, 10)),
-                                React.createElement('td', { style: { padding: '12px 8px', color: '#888' } }, (m.created_at || '').slice(0, 10))
+                                React.createElement('td', { style: { padding: '12px 8px', color: '#888' } }, hkDateStr(m.last_active)),
+                                React.createElement('td', { style: { padding: '12px 8px', color: '#888' } }, hkDateStr(m.created_at))
                             ))
                         )
                     )
@@ -10344,7 +10353,7 @@ function setShippingScope(v) {
                                                     ),
                                                     React.createElement('td', null, React.createElement('b', null, post.title)),
                                                     React.createElement('td', null, post.is_published ? '已發佈' : '草稿'),
-                                                    React.createElement('td', null, post.created_at ? post.created_at.slice(0, 10) : '-'),
+                                                    React.createElement('td', null, post.created_at ? hkDateStr(post.created_at) : '-'),
                                                     React.createElement('td', null,
                                                         React.createElement('button', { className: 'btn btn-secondary btn-small', onClick: () => setEditingPost(post) }, '編輯'),
                                                         React.createElement('button', {
