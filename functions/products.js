@@ -1,5 +1,6 @@
 import {
-  fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems
+  fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems,
+  fetchSeoOverride, applySeoOverride
 } from './_lib.js';
 
 export async function onRequest(context) {
@@ -20,6 +21,10 @@ export async function onRequest(context) {
       html = injectGrid(html, 'productsGrid', cards);
       html = injectCount(html, 'productsCount', `共 ${products.length} 款花藝`);
       html = injectItemList(html, itemListItems(products, 'zh'));
+    }
+    const hasFilter = filters.tag || filters.category || filters.q;
+    if (!hasFilter) {
+      html = applySeoOverride(html, await fetchSeoOverride('products.html'));
     }
   } catch (e) {
     console.log('products SSR error:', e);

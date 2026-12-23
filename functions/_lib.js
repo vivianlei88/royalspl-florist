@@ -10,7 +10,27 @@ export function esc(s) {
 
 export function setMeta(html, attr, key, val) {
   const re = new RegExp(`(<meta[^>]*${attr}="${key}"[^>]*content=")[^"]*(")`, 'i');
-  return html.replace(re, `$1${esc(val)}$2`);
+  return html.replace(re, (m, p1, p2) => `${p1}${esc(val)}${p2}`);
+}
+
+// 读取后台 seo_overrides（表内键形如 index.html / en/contact.html）
+export async function fetchSeoOverride(pageKey) {
+  try {
+    const url = `${SUPABASE_URL}/rest/v1/seo_overrides?page_url=eq.${encodeURIComponent(pageKey)}&select=title,description`;
+    const res = await fetch(url, { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } });
+    const data = await res.json();
+    return Array.isArray(data) && data.length ? data[0] : null;
+  } catch { return null; }
+}
+
+// 把后台覆盖的 title/description 注入静态 HTML 骨架
+export function applySeoOverride(html, seo) {
+  if (!seo) return html;
+  if (seo.title) {
+    html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(seo.title)}</title>`);
+  }
+  if (seo.description) html = setMeta(html, 'name', 'description', seo.description);
+  return html;
 }
 
 export async function fetchActiveProducts(filters = {}) {

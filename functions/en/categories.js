@@ -1,4 +1,4 @@
-import { fetchCategories, buildCatCardEn, injectGrid } from '../_lib.js';
+import { fetchCategories, buildCatCardEn, injectGrid, fetchSeoOverride, applySeoOverride } from '../_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -11,6 +11,7 @@ export async function onRequest(context) {
     if (cats.length > 0) {
       html = injectGrid(html, 'categoriesGrid', cats.map(buildCatCardEn).join(''));
     }
+    html = applySeoOverride(html, await fetchSeoOverride('en/categories.html'));
   } catch (e) {
     console.log('en/categories SSR error:', e);
   }

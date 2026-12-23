@@ -1,5 +1,6 @@
 import {
-  fetchActiveProducts, buildCardEn, injectGrid, injectCount, injectItemList, itemListItems
+  fetchActiveProducts, buildCardEn, injectGrid, injectCount, injectItemList, itemListItems,
+  fetchSeoOverride, applySeoOverride
 } from '../_lib.js';
 
 export async function onRequest(context) {
@@ -20,6 +21,10 @@ export async function onRequest(context) {
       html = injectGrid(html, 'productsGrid', cards);
       html = injectCount(html, 'productsCount', `${products.length} Flowers`);
       html = injectItemList(html, itemListItems(products, 'en'));
+    }
+    const hasFilter = filters.tag || filters.category || filters.q;
+    if (!hasFilter) {
+      html = applySeoOverride(html, await fetchSeoOverride('en/products.html'));
     }
   } catch (e) {
     console.log('en/products SSR error:', e);

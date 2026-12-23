@@ -1,4 +1,4 @@
-import { fetchFaqs, buildFaqCards, injectContainer } from './_lib.js';
+import { fetchFaqs, buildFaqCards, injectContainer, fetchSeoOverride, applySeoOverride } from './_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -9,6 +9,7 @@ export async function onRequest(context) {
   try {
     const faqs = await fetchFaqs('zh');
     html = injectContainer(html, 'faqList', buildFaqCards(faqs));
+    html = applySeoOverride(html, await fetchSeoOverride('faq.html'));
   } catch (e) {
     console.log('faq SSR error:', e);
   }

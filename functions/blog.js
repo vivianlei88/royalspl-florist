@@ -1,4 +1,4 @@
-import { fetchBlogPosts, buildBlogCard, injectContainer } from './_lib.js';
+import { fetchBlogPosts, buildBlogCard, injectContainer, fetchSeoOverride, applySeoOverride } from './_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -12,6 +12,7 @@ export async function onRequest(context) {
       const cards = posts.map(p => buildBlogCard(p, 'zh')).join('');
       html = injectContainer(html, 'postsList', cards);
     }
+    html = applySeoOverride(html, await fetchSeoOverride('blog.html'));
   } catch (e) {
     console.log('blog SSR error:', e);
   }

@@ -1,4 +1,4 @@
-import { fetchPrivacy, injectContainer } from '../_lib.js';
+import { fetchPrivacy, injectContainer, fetchSeoOverride, applySeoOverride } from '../_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -9,6 +9,7 @@ export async function onRequest(context) {
   try {
     const content = await fetchPrivacy('en');
     if (content) html = injectContainer(html, 'privacyContent', content);
+    html = applySeoOverride(html, await fetchSeoOverride('en/privacy.html'));
   } catch (e) {
     console.log('en/privacy SSR error:', e);
   }

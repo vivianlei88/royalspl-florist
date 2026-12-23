@@ -1,6 +1,7 @@
 import {
   fetchCollectionCards, buildCollectionCardZh,
-  fetchFeaturedProducts, buildFeaturedCardZh, injectGrid
+  fetchFeaturedProducts, buildFeaturedCardZh, injectGrid,
+  fetchSeoOverride, applySeoOverride
 } from './_lib.js';
 
 export async function onRequest(context) {
@@ -18,6 +19,7 @@ export async function onRequest(context) {
     if (featured.length > 0) {
       html = injectGrid(html, 'featuredProducts', featured.map(buildFeaturedCardZh).join(''));
     }
+    html = applySeoOverride(html, await fetchSeoOverride('index.html'));
   } catch (e) {
     console.log('index SSR error:', e);
   }
