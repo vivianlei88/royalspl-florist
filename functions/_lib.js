@@ -235,9 +235,108 @@ export function itemListItems(products, lang) {
   }));
 }
 
+// ---- 详情页：加购配件（linked_addons 二级商品）----
+export async function fetchAddonProducts(ids) {
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const inIds = ids.filter(x => x != null).join(',');
+  if (!inIds) return [];
+  const select = 'id,name_zh,name_en,price,images,image_url,emoji,specs_flowers,specs_origin,specs_size,description,description_en,slug';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/products?id=in.(${inIds})&select=${select}&is_active=eq.true`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  return Array.isArray(arr) ? arr : [];
+}
+
+// ---- 详情页：推荐商品（同分类/标签/价格相近打分，取前 4）----
+function scoreRecommend(p, cur) {
+  let score = 0;
+  const sameCat = Array.isArray(p.category_ids) && Array.isArray(cur.category_ids)
+    && p.category_ids.some(id => cur.category_ids.indexOf(id) > -1);
+  if (sameCat) score += 4;
+  if (Array.isArray(p.tags) && Array.isArray(cur.tags)) {
+    score += p.tags.filter(t => cur.tags.indexOf(t) > -1).length * 2;
+  }
+  const pPrice = parseFloat(p.price) || 0, cPrice = parseFloat(cur.price) || 0;
+  if (cPrice > 0 && pPrice > 0) {
+    const diff = Math.abs(pPrice - cPrice) / cPrice;
+    if (diff <= 0.2) score += 3; else if (diff <= 0.4) score += 1.5;
+  }
+  return score;
+}
+
+export async function fetchRecommendProducts(cur, limit = 4) {
+  const all = await fetchActiveProducts({});
+  const scored = all
+    .filter(p => p.id !== cur.id)
+    .map(p => ({ p, s: scoreRecommend(p, cur) }))
+    .sort((a, b) => b.s - a.s);
+  return scored.slice(0, limit).map(x => x.p);
+}
+
+// 配件卡片（二级商品，含图/名/价，链接详情页）
+export function buildAddonsHtml(addons, lang) {
+  if (!addons || addons.length === 0) return '';
+  const zh = lang !== 'en';
+  const label = zh ? '精選加購配件' : 'Featured Add-ons';
+  let h = `<div class="addon-section"><p class="addon-label">${esc(label)}</p><div id="addonList">`;
+  addons.forEach(a => {
+    const img = productImage(a);
+    const imgHtml = img
+      ? `<img src="${esc(img)}" alt="${esc(a.name_zh || a.name_en || '')}" loading="lazy" style="width:40px;height:40px;object-fit:cover;border-radius:5px;">`
+      : `<span class="addon-emoji">${esc(a.emoji || '')}</span>`;
+    const name = zh ? (a.name_zh || a.name_en || '') : (a.name_en || a.name_zh || '');
+    h += `<label class="addon-item"><input type="checkbox" class="addon-checkbox" data-id="${a.id}" data-price="${a.price}">`
+      + `${imgHtml}<div class="addon-info"><p class="addon-name">${esc(name)}</p><p class="addon-price">+HK$${a.price}</p></div>`
+      + `<a href="product-detail?id=${a.id}" class="addon-detail-btn" style="text-decoration:none;">詳情</a></label>`;
+  });
+  h += '</div></div>';
+  return h;
+}
+
+// 推荐商品网格
+export function buildRecommendHtml(list, lang) {
+  if (!list || list.length === 0) return '';
+  const zh = lang !== 'en';
+  const title = zh ? '你可能也喜歡' : 'You May Also Like';
+  let h = `<div class="recommend-section"><div class="recommend-title">${esc(title)}</div><div class="recommend-grid" id="recommendGrid">`;
+  list.forEach(p => {
+    const img = productImage(p);
+    const nameEn = p.name_en || '';
+    const nameZh = zh ? (p.name_zh || p.name_en || '') : (p.name_en || p.name_zh || '');
+    const imgHtml = img
+      ? `<img src="${esc(img)}" alt="${esc(nameZh)}" loading="lazy">`
+      : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:40px;"></div>`;
+    h += `<a href="product-detail?id=${p.id}" class="recommend-card">`
+      + `<div class="recommend-card-img">${imgHtml}</div>`
+      + (nameEn ? `<div class="recommend-card-name-en">${esc(nameEn)}</div>` : '')
+      + `<div class="recommend-card-name">${esc(nameZh)}</div>`
+      + `<div class="recommend-card-price">HK$${p.price}</div></a>`;
+  });
+  h += '</div></div>';
+  return h;
+}
+
+// 配送/退货/护理折叠区骨架（完整长文案由前端 hydrate 填充，此处供爬虫识别区块与政策要点）
+function buildFoldouts(lang) {
+  const zh = lang !== 'en';
+  const ship = zh
+    ? { h: '配送規則', d: '香港本地配送：每天 10:00–18:00 專人速遞；訂單滿 HK$600 市區免費送貨。全球配送（乾花／永生花）按尺寸與目的地計費。' }
+    : { h: 'Delivery Policy', d: 'Hong Kong local delivery: daily 10:00–18:00 courier; free urban delivery over HK$600. Worldwide delivery (dried/preserved flowers) charged by size and destination.' };
+  const ret = zh
+    ? { h: '退換貨政策', d: '鮮花、乾花及永生花材屬手作易損及定制類藝品，售出後概不接受退換貨（不適用 7 天無理由退貨）。' }
+    : { h: 'Return & Refund Policy', d: 'Fresh, dried and preserved flowers are handcrafted, perishable and custom-made; returns and exchanges are not accepted after purchase.' };
+  const care = zh ? { h: '花材護理知識', d: '每日更換清水、斜剪花腳 45 度、避免陽光直射、定期清除枯萎花瓣。' }
+    : { h: 'Flower Care Tips', d: 'Change water daily, trim stems at 45 degrees, avoid direct sunlight, and remove wilted petals regularly.' };
+  const fold = f => `<div class="seo-collapsible"><div class="seo-header" onclick="toggleSeo(this)">${esc(f.h)} <span>+<\/span></div><div class="seo-content">${esc(f.d)}</div></div>`;
+  return `<div class="detail-seo-section" style="margin-top:30px;">${fold(ship)}${fold(ret)}${fold(care)}</div>`;
+}
+
 // 详情页正文 SSR：画廊 + 名称/价格/库存/描述/香氛/规格矩阵
-export function buildDetailBody(p, lang) {
+export function buildDetailBody(p, lang, extras = {}) {
   const zh = lang === 'zh';
+  const addons = extras.addons || [];
+  const recommend = extras.recommend || [];
   const name = zh ? (p.name_zh || p.name_en || '') : (p.name_en || p.name_zh || '');
   const nameEn = p.name_en || '';
   const desc = zh ? (p.description || '') : (p.description_en || p.description || '');
@@ -291,7 +390,10 @@ export function buildDetailBody(p, lang) {
   if (desc) html += `<p class="detail-description">${esc(desc)}</p>`;
   html += scentHtml;
   html += `<div class="specs-matrix">${specsRows}</div>`;
+  html += buildFoldouts(lang);
+  html += buildAddonsHtml(addons, lang);
   html += '</div></div>';
+  html += buildRecommendHtml(recommend, lang);
   return html;
 }
 

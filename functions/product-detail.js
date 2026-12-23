@@ -1,4 +1,4 @@
-import { esc, setMeta, buildDetailBody, injectDetailBody } from './_lib.js';
+import { esc, setMeta, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts } from './_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -69,8 +69,12 @@ export async function onRequest(context) {
           html = html.replace(ldRe, () => `<script type="application/ld+json" id="productJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
         }
 
-        // 4) 注入完整详情正文（画廊/名称/价格/描述/香氛/规格）
-        html = injectDetailBody(html, buildDetailBody(p, 'zh'));
+        // 4) 注入完整详情正文（画廊/名称/价格/描述/香氛/规格/配件/推荐/折叠区）
+        const [addons, recommend] = await Promise.all([
+          fetchAddonProducts(p.linked_addons || []),
+          fetchRecommendProducts(p),
+        ]);
+        html = injectDetailBody(html, buildDetailBody(p, 'zh', { addons, recommend }));
       }
     } catch (e) {
       console.log('product-detail SSR error:', e);
