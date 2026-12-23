@@ -498,6 +498,18 @@
             customerEmail: customerEmail,
             couponCode: couponCode
         }));
+        if (window.rsTrackEvent) {
+            var _bnTotal = cart.reduce(function(s, it) { return s + (it.price || 0) * (it.quantity || 1); }, 0);
+            var _bnQty = cart.reduce(function(s, it) { return s + (it.quantity || 1); }, 0);
+            rsTrackEvent('begin_checkout', {
+                product_id: cart[0] ? cart[0].productId : '',
+                product_name: cart[0] ? (cart[0].nameEn || cart[0].name) : '',
+                quantity: _bnQty,
+                price: _bnTotal,
+                total: _bnTotal,
+                currency: 'HKD'
+            });
+        }
         window.location.href = 'checkout.html?buynow=1';
     }
     const menuBtn = document.getElementById('menuBtn');
@@ -518,6 +530,7 @@
     </script>
         <script src="/js/ai-chat-v2.js"></script>
     <script src="/js/attribution.js"></script>
+    <script src="/js/event-tracker.js"></script>
     <script src="/js/nav-drawer.js"></script>
 </body>
 </html>

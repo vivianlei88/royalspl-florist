@@ -3987,6 +3987,9 @@ staticPages.forEach(page => {
 
     // ===== 香港時間(UTC+8，無夏令時)口徑，不依賴瀏覽器本地時區 =====
     var HK_OFFSET_MS = 8 * 3600 * 1000;
+    // 後端漏斗事件記錄以 page_url 前綴 `__event__/` 標記，與普通頁面瀏覽記錄區分
+    function isEventLog(v) { return !!(v && v.page_url && v.page_url.indexOf('__event__/') === 0); }
+    function eventTypeOf(v) { if (!isEventLog(v)) return ''; return v.page_url.substring('__event__/'.length); }
     // 記錄時間(ISO 字串 / Date) -> 香港日期串 YYYY-MM-DD
     function hkDateStr(iso) {
         if (!iso) return '';
@@ -4406,6 +4409,14 @@ staticPages.forEach(page => {
         html += '</div></div>';
         html += '<div style="position:relative;height:280px;"><canvas id="salesTrendChart"></canvas></div>';
         html += '</div>';
+
+        // 轉化漏斗
+        html += '<div style="background:white;border-radius:16px;padding:25px;margin-bottom:20px;box-shadow:0 2px 16px rgba(0,0,0,0.04);border:1px solid #f0f0f0;">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">';
+        html += '<div><h3 style="font-size:18px;font-weight:600;margin:0;color:#0A0A0A;">轉化漏斗</h3><p style="font-size:12px;color:#999;margin:4px 0 0 0;">瀏覽 → 加購 → 進入結帳 → 提交訂單</p></div>';
+        html += '</div>';
+        html += '<div id="funnelStats"><div style="color:#bbb;padding:40px;text-align:center;font-size:14px;">加載中...</div></div>';
+        html += '</div>';
         
         // 订单状态 + 访客统计
         html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-bottom:20px;">';
@@ -4450,10 +4461,10 @@ staticPages.forEach(page => {
             var startStr = start.toISOString();
             var rangeText = days === 0 ? '當天' : '最近' + days + '天';
 
-            var visitorRes = await supabaseClient.from('visitor_logs').select('ip').gte('created_at', startStr);
+            var visitorRes = await supabaseClient.from('visitor_logs').select('ip,page_url').gte('created_at', startStr);
             var uniqueIps = new Set();
             if (visitorRes.data) {
-                visitorRes.data.forEach(function(v) { if (v.ip) uniqueIps.add(v.ip); });
+                visitorRes.data.forEach(function(v) { if (v.ip && !isEventLog(v)) uniqueIps.add(v.ip); });
             }
             var el = document.getElementById('todayVisitors');
             if (el) el.textContent = uniqueIps.size;
@@ -4509,13 +4520,16 @@ staticPages.forEach(page => {
         var orders = orderRes.data || [];
         
         var visitorRes = await supabaseClient.from('visitor_logs').select('*').gte('created_at', startStr);
-        var visitors = visitorRes.data || [];
-        
+        var allLogs = visitorRes.data || [];
+        var visitors = allLogs.filter(function(v) { return !isEventLog(v); });
+        var events = allLogs.filter(function(v) { return isEventLog(v); });
+
         renderSalesTrend(orders, days);
         renderHourlyStats(visitors);
         renderVisitorStats(visitors);
         renderTopVisitedProducts(visitors);
         renderTrafficSources(visitors);
+        renderFunnel(visitors, events);
     }
     
     // 渲染销售趋势图 - 时尚样式
@@ -4618,6 +4632,47 @@ staticPages.forEach(page => {
         });
     }
     
+    // 渲染轉化漏斗
+    function renderFunnel(visitors, events) {
+        var uniqueViewIps = new Set();
+        visitors.forEach(function(v) { if (v.ip) uniqueViewIps.add(v.ip); });
+        var viewCount = uniqueViewIps.size;
+
+        var counts = { add_to_cart: 0, begin_checkout: 0, order_submitted: 0 };
+        events.forEach(function(v) { var t = eventTypeOf(v); if (counts[t] != null) counts[t]++; });
+
+        var steps = [
+            { label: '瀏覽商品', count: viewCount, color: '#0A0A0A' },
+            { label: '加入購物車', count: counts.add_to_cart, color: '#3A3A55' },
+            { label: '進入結帳', count: counts.begin_checkout, color: '#C9A961' },
+            { label: '提交訂單', count: counts.order_submitted, color: '#10B981' }
+        ];
+        var maxCount = Math.max.apply(null, steps.map(function(s) { return s.count; }).concat([1]));
+
+        function pct(n, base) { return (base > 0 ? (n / base * 100) : 0).toFixed(1); }
+
+        var html = '<div style="display:flex;flex-direction:column;gap:14px;">';
+        steps.forEach(function(step, i) {
+            var barPct = Math.max(step.count / maxCount * 100, step.count > 0 ? 6 : 2);
+            var stepConv = i === 0 ? '—' : pct(step.count, steps[i - 1].count) + '%';
+            var overallConv = pct(step.count, viewCount) + '%';
+            html += '<div>';
+            html += '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">';
+            html += '<span style="font-size:13px;font-weight:600;color:#333;">' + step.label + '</span>';
+            html += '<span style="font-size:13px;color:#666;">' + step.count + ' 次' +
+                (i === 0 ? '' : ' <span style="color:#bbb;font-size:11px;">｜環比 ' + stepConv + '｜整體 ' + overallConv + '</span>') + '</span>';
+            html += '</div>';
+            html += '<div style="height:26px;background:#f5f5f5;border-radius:8px;overflow:hidden;">';
+            html += '<div style="width:' + barPct + '%;height:100%;background:' + step.color + ';border-radius:8px;min-width:3px;transition:width 0.4s ease;"></div>';
+            html += '</div></div>';
+        });
+        html += '</div>';
+        html += '<div style="font-size:11px;color:#999;margin-top:12px;line-height:1.6;">說明：瀏覽人數按 IP 去重；加購／結帳／提交為後端埋點事件計數，同一客人重複操作會分別計入。</div>';
+
+        var el = document.getElementById('funnelStats');
+        if (el) el.innerHTML = html;
+    }
+
     // 渲染访问时段分布 - 时尚样式
     function renderHourlyStats(visitors) {
         var hourCount = {};

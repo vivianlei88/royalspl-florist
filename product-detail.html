@@ -1241,7 +1241,18 @@
         });
         localStorage.setItem('royalspl_cart', JSON.stringify(cart));
         updateCartBadge();
-        
+
+        if (window.rsTrackEvent) {
+            rsTrackEvent('add_to_cart', {
+                product_id: currentProduct.id,
+                product_name: currentProduct.name_zh,
+                variant: getCurrentVariantName(),
+                quantity: quantity,
+                price: getCurrentPrice(),
+                currency: 'HKD'
+            });
+        }
+
         // GA4 + Google Ads: add_to_cart 事件
         if (typeof gtag === 'function') {
             gtag('event', 'add_to_cart', {
@@ -1287,6 +1298,16 @@
             isPreorder: currentProduct.stock !== '現貨'
         }];
         sessionStorage.setItem('royalspl_buynow', JSON.stringify(buyNowItems));
+        if (window.rsTrackEvent) {
+            rsTrackEvent('add_to_cart', {
+                product_id: currentProduct.id,
+                product_name: currentProduct.name_zh,
+                variant: getCurrentVariantName(),
+                quantity: quantity,
+                price: getCurrentPrice(),
+                currency: 'HKD'
+            });
+        }
         window.location.href = 'buynow.html';
     }
 
@@ -1464,6 +1485,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </script>
         <script src="js/ai-chat-v2.js"></script>
     <script src="/js/attribution.js"></script>
+    <script src="/js/event-tracker.js"></script>
     <script src="/js/nav-drawer.js"></script>
 </body>
 </html>

@@ -918,6 +918,16 @@
                     orderExtra.contactName || (paymentMethod && paymentMethod.billing_details ? paymentMethod.billing_details.name : ''),
                     orderExtra.contactPhone, customerEmail, orderCode
                 );
+                if (window.rsTrackEvent) {
+                    rsTrackEvent('order_submitted', {
+                        order_id: newOrder[0].id,
+                        order_code: orderCode,
+                        total: getTotal(),
+                        payment_method: 'wallet',
+                        currency: 'HKD',
+                        quantity: cart.reduce(function(s, it) { return s + (it.quantity || 1); }, 0)
+                    });
+                }
                 return { success: true, orderId: newOrder[0].id, orderCode: orderCode };
             }
             return { success: false, error: 'Order CreatedFailed' };
@@ -1520,6 +1530,17 @@
                     customerEmail, orderCode
                 );
 
+                if (window.rsTrackEvent) {
+                    rsTrackEvent('order_submitted', {
+                        order_id: orderId,
+                        order_code: orderCode,
+                        total: orderData.totalAmount,
+                        payment_method: 'fps',
+                        currency: 'HKD',
+                        quantity: cart.reduce(function(s, it) { return s + (it.quantity || 1); }, 0)
+                    });
+                }
+
                 // ClearShopping Cart
                 if (isBuyNow) {
                     sessionStorage.removeItem('royalspl_buynow');
@@ -1692,6 +1713,17 @@
                     customerEmail, orderCode
                 );
 
+                if (window.rsTrackEvent) {
+                    rsTrackEvent('order_submitted', {
+                        order_id: orderId,
+                        order_code: orderCode,
+                        total: orderData.totalAmount,
+                        payment_method: 'card',
+                        currency: 'HKD',
+                        quantity: cart.reduce(function(s, it) { return s + (it.quantity || 1); }, 0)
+                    });
+                }
+
                 if (clientSecret && window.Stripe) {
                     // EmbeddedConfirmPayment
                     const stripe = stripePromise || (window.__STRIPE_PK__ ? Stripe(window.__STRIPE_PK__) : null);
@@ -1845,6 +1877,7 @@
     </script>
     <script src="/js/ai-chat-v2.js"></script>
     <script src="/js/attribution.js"></script>
+    <script src="/js/event-tracker.js"></script>
     <script src="/js/nav-drawer.js"></script>
 </body>
 </html>
