@@ -1,0 +1,31 @@
+import {
+  fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems
+} from './_lib.js';
+
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const staticRes = await env.ASSETS.fetch(new URL('/products.html', url.origin));
+  let html = await staticRes.text();
+
+  try {
+    const filters = {
+      tag: url.searchParams.get('tag') || undefined,
+      category: url.searchParams.get('category') || undefined,
+      q: url.searchParams.get('search') || url.searchParams.get('q') || undefined
+    };
+    const products = await fetchActiveProducts(filters);
+    if (products.length > 0) {
+      const cards = products.map(buildCardZh).join('');
+      html = injectGrid(html, 'productsGrid', cards);
+      html = injectCount(html, 'productsCount', `共 ${products.length} 款花藝`);
+      html = injectItemList(html, itemListItems(products, 'zh'));
+    }
+  } catch (e) {
+    console.log('products SSR error:', e);
+  }
+
+  return new Response(html, {
+    headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
+  });
+}
