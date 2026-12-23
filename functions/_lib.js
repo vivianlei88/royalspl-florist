@@ -282,13 +282,14 @@ export function buildAddonsHtml(addons, lang) {
   let h = `<div class="addon-section"><p class="addon-label">${esc(label)}</p><div id="addonList">`;
   addons.forEach(a => {
     const img = productImage(a);
-    const imgHtml = img
-      ? `<img src="${esc(img)}" alt="${esc(a.name_zh || a.name_en || '')}" loading="lazy" style="width:40px;height:40px;object-fit:cover;border-radius:5px;">`
-      : `<span class="addon-emoji">${esc(a.emoji || '')}</span>`;
     const name = zh ? (a.name_zh || a.name_en || '') : (a.name_en || a.name_zh || '');
+    const imgHtml = img
+      ? `<img src="${esc(img)}" alt="${esc(name)}" loading="lazy" style="width:40px;height:40px;object-fit:cover;border-radius:5px;">`
+      : `<span class="addon-emoji">${esc(a.emoji || '')}</span>`;
+    const btn = zh ? '詳情' : 'Details';
     h += `<label class="addon-item"><input type="checkbox" class="addon-checkbox" data-id="${a.id}" data-price="${a.price}">`
       + `${imgHtml}<div class="addon-info"><p class="addon-name">${esc(name)}</p><p class="addon-price">+HK$${a.price}</p></div>`
-      + `<a href="product-detail?id=${a.id}" class="addon-detail-btn" style="text-decoration:none;">詳情</a></label>`;
+      + `<a href="product-detail?id=${a.id}" class="addon-detail-btn" style="text-decoration:none;">${esc(btn)}</a></label>`;
   });
   h += '</div></div>';
   return h;
