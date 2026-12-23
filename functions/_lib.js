@@ -182,10 +182,28 @@ export function buildCardEn(p) {
   return h;
 }
 
-// 注入商品卡到 #gridId，替换占位内容
+// 按 div 深度配平，定位 id 对应的最外层 <div>；返回开标签结束位置与闭合标签起始位置
+function locateDivContainer(html, id) {
+  const openRe = new RegExp(`<div[^>]*id="${id}"[^>]*>`);
+  const m = openRe.exec(html);
+  if (!m) return null;
+  const openEnd = m.index + m[0].length;
+  const tagRe = /<\/?div\b[^>]*>/g;
+  tagRe.lastIndex = openEnd;
+  let depth = 1, closeStart = -1, t;
+  while ((t = tagRe.exec(html)) !== null) {
+    depth += t[0][1] === '/' ? -1 : 1;
+    if (depth === 0) { closeStart = t.index; break; }
+  }
+  if (closeStart < 0) return null;
+  return { openEnd, closeStart };
+}
+
+// 注入商品卡到 #gridId，替换占位内容（保留外层开/闭标签）
 export function injectGrid(html, gridId, cardsHtml) {
-  const re = new RegExp(`(<div[^>]*id="${gridId}">)[\\s\\S]*?(</div>)`);
-  return html.replace(re, (m, g1, g2) => `${g1}\n${cardsHtml}\n${g2}`);
+  const loc = locateDivContainer(html, gridId);
+  if (!loc) return html;
+  return html.slice(0, loc.openEnd) + `\n${cardsHtml}\n` + html.slice(loc.closeStart);
 }
 
 export async function fetchCategories() {
@@ -237,12 +255,9 @@ export function buildCollectionCardZh(card, idx) {
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_zh || card.title_en || '花藝系列')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
   const link = card.link_url || `products.html?category=${encodeURIComponent(card.title_zh || '')}`;
-  let desc = card.description || '';
-  if (desc.length > 50) desc = desc.substring(0, 50) + '...';
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_zh || '')}</h3>`;
-  if (desc) h += `<p class="collection-card-desc">${esc(desc)}</p>`;
   h += `</div></a>`;
   return h;
 }
@@ -253,12 +268,9 @@ export function buildCollectionCardEn(card, idx) {
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_en || card.title_zh || 'Collection')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
   const link = card.link_url || `products.html?category=${encodeURIComponent(card.title_en || '')}`;
-  let desc = card.description || '';
-  if (desc.length > 50) desc = desc.substring(0, 50) + '...';
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_en || card.title_zh || '')}</h3>`;
-  if (desc) h += `<p class="collection-card-desc">${esc(desc)}</p>`;
   h += `</div></a>`;
   return h;
 }
@@ -575,7 +587,7 @@ export function injectBlogHead(html, post, lang, pageUrl) {
     ? `${name} | RoyalSpl Florist Hong Kong Flower Delivery`
     : `${name} | RoyalSpl Florist 香港花店`;
 
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)}</title>`);
   html = setMeta(html, 'name', 'description', desc);
   html = setMeta(html, 'property', 'og:title', title);
   html = setMeta(html, 'property', 'og:description', desc);
@@ -659,20 +671,21 @@ export async function fetchPrivacy(lang) {
 // 复刻前端 parseMarkdown：标题/引用/列表/换行
 function parseMarkdown(raw) {
   let html = String(raw || '').replace(/\r/g, '');
-  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
-  html = html.replace(/^> (.+)$/gm, '<blockquote style="border-left:3px solid #ddd;padding-left:12px;color:#666;margin:10px 0;font-style:italic;">$1</blockquote>');
-  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:5px 0;">$1</li>');
+  html = html.replace(/^### (.+)$/gm, (m, t) => `<h3>${t}</h3>`);
+  html = html.replace(/^## (.+)$/gm, (m, t) => `<h2>${t}</h2>`);
+  html = html.replace(/^# (.+)$/gm, (m, t) => `<h1>${t}</h1>`);
+  html = html.replace(/^> (.+)$/gm, (m, t) => `<blockquote style="border-left:3px solid #ddd;padding-left:12px;color:#666;margin:10px 0;font-style:italic;">${t}</blockquote>`);
+  html = html.replace(/^\d+\. (.+)$/gm, (m, t) => `<li style="margin:5px 0;">${t}</li>`);
   html = html.replace(/\n/g, '<br>');
   html = html.replace(/(<br>\s*){3,}/g, '<br><br>');
   return html;
 }
 
-// 通用：把内容注入指定空壳容器
+// 通用：把内容注入指定空壳容器（保留外层开/闭标签）
 export function injectContainer(html, id, content) {
-  const re = new RegExp(`(<div[^>]*id="${id}"[^>]*>)[\\s\\S]*?(</div>)`);
-  return html.replace(re, (m, g1, g2) => `${g1}\n${content}\n${g2}`);
+  const loc = locateDivContainer(html, id);
+  if (!loc) return html;
+  return html.slice(0, loc.openEnd) + `\n${content}\n` + html.slice(loc.closeStart);
 }
 
 // ===================== 配送运费表 SSR =====================
@@ -705,4 +718,21 @@ export function buildShippingTable(zones, lang) {
     rows += `<tr><td>${esc(z.zone)}</td><td>HK$${f.standard || 0}</td><td>HK$${f.medium || 0}</td><td>HK$${f.large || 0}</td><td>HK$${f.xl || 0}</td></tr>`;
   });
   return `<table class="dlv-table">${rows}</table>`;
+}
+
+// ===================== 首页设置 SSR =====================
+export async function fetchHomepageSettings() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/homepage_settings?select=*&limit=1`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  return Array.isArray(arr) && arr[0] ? arr[0] : null;
+}
+
+// 注入首页品牌介绍段落（about_text 为后台富文本，原样写入容器）
+export function injectHomeAbout(html, settings, lang) {
+  if (!settings) return html;
+  const about = lang === 'en' ? (settings.about_text_en || '') : (settings.about_text || '');
+  if (!about || !about.trim()) return html;
+  return html.replace(/(<p[^>]*id="aboutText"[^>]*>)[\s\S]*?<\/p>/, (m, p1) => `${p1}${about}</p>`);
 }

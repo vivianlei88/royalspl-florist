@@ -39,11 +39,11 @@ export async function onRequest(context) {
           : `${nameZh} | HK$${price} | RoyalSpl Florist 香港花店`;
 
         // 1) 替换 <title>
-        html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(titleZh)}</title>`);
+        html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(titleZh)}</title>`);
 
         // 2) 替换 meta / og / twitter / canonical
         html = setMeta(html, 'name', 'description', descZh);
-        html = html.replace(/(<link rel="canonical"[^>]*href=")[^"]*(")/, `$1${pageUrl}$2`);
+        html = html.replace(/(<link rel="canonical"[^>]*href=")[^"]*(")/, (m, p1, p2) => `${p1}${pageUrl}${p2}`);
         html = setMeta(html, 'property', 'og:title', titleZh);
         html = setMeta(html, 'property', 'og:description', descZh);
         html = setMeta(html, 'property', 'og:image', image);

@@ -40,11 +40,11 @@ export async function onRequest(context) {
           : `${nameEn} | RoyalSpl Florist Hong Kong Flower Delivery`;
 
         // 1) <title>
-        html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(titleEn)}</title>`);
+        html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(titleEn)}</title>`);
 
         // 2) meta / og / twitter / canonical
         html = setMeta(html, 'name', 'description', descEn);
-        html = html.replace(/(<link rel="canonical"[^>]*href=")[^"]*(")/, `$1${pageUrl}$2`);
+        html = html.replace(/(<link rel="canonical"[^>]*href=")[^"]*(")/, (m, p1, p2) => `${p1}${pageUrl}${p2}`);
         html = setMeta(html, 'property', 'og:title', titleEn);
         html = setMeta(html, 'property', 'og:description', descEn);
         html = setMeta(html, 'property', 'og:image', image);
