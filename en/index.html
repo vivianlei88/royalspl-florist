@@ -460,7 +460,10 @@
             
             var heroContent = document.querySelector('.hero-content');
             var hasAnyText = false;
-            
+            var ctaLink = settings.hero_cta_link || '';
+            if (ctaLink && !/^https?:\/\//i.test(ctaLink) && ctaLink.indexOf('/en/') !== 0) {
+                ctaLink = '/en/' + ctaLink.replace(/^\//, '');
+            }
             var heroTitleVal = settings.hero_title_en || settings.hero_title || '';
             var heroSubtitleVal = settings.hero_subtitle_en || settings.hero_subtitle || '';
             if (heroTitleVal && heroTitleVal.trim()) {
@@ -500,7 +503,7 @@
             } else if (settings.hero_image) {
                 heroImages = [settings.hero_image];
             }
-            initHeroSlides(heroImages, heroImageTexts, heroImageLinks, settings.hero_cta_text_en || settings.hero_cta_text || '', settings.hero_cta_link || '');
+            initHeroSlides(heroImages, heroImageTexts, heroImageLinks, settings.hero_cta_text_en || settings.hero_cta_text || '', ctaLink);
             
             if (!hasAnyText && heroContent) {
                 heroContent.style.display = 'none';
@@ -522,7 +525,7 @@
                         if (typeof x === 'string') { try { var o3 = JSON.parse(x); if (o3 && typeof o3 === 'object' && o3.url) return o3; } catch(e3) {} return { url: x, link: '', text: '' }; }
                         return { url: (x && x.url) || '', link: (x && x.link) || '', text: (x && x.text) || '' };
                     });
-                    initHeroSlides(heroItems3.map(function(o) { return o.url; }), heroItems3.map(function(o) { return o.text; }), heroItems3.map(function(o) { return o.link; }), settings.hero_cta_text_en || settings.hero_cta_text || '', settings.hero_cta_link || '');
+                    initHeroSlides(heroItems3.map(function(o) { return o.url; }), heroItems3.map(function(o) { return o.text; }), heroItems3.map(function(o) { return o.link; }), settings.hero_cta_text_en || settings.hero_cta_text || '', ctaLink);
                 } else if (settings && settings.hero_image) {
                     initHeroSlides([settings.hero_image]);
                 }
