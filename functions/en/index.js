@@ -1,7 +1,7 @@
 import {
   fetchCollectionCards, buildCollectionCardEn,
   fetchFeaturedProducts, buildFeaturedCardEn, injectGrid,
-  fetchSeoOverride, applySeoOverride, fetchHomepageSettings, injectHomeAbout
+  fetchSeoOverride, applySeoOverride, fetchHomepageSettings, injectHomeAbout, injectHeroSlides
 } from '../_lib.js';
 
 export async function onRequest(context) {
@@ -19,7 +19,9 @@ export async function onRequest(context) {
     if (featured.length > 0) {
       html = injectGrid(html, 'featuredProducts', featured.map(buildFeaturedCardEn).join(''));
     }
-    html = injectHomeAbout(html, await fetchHomepageSettings(), 'en');
+    const settings = await fetchHomepageSettings();
+    html = injectHomeAbout(html, settings, 'en');
+    html = injectHeroSlides(html, settings);
     html = applySeoOverride(html, await fetchSeoOverride('en/index.html'));
   } catch (e) {
     console.log('en/index SSR error:', e);

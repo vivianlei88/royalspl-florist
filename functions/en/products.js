@@ -1,7 +1,7 @@
 import {
   fetchActiveProducts, buildCardEn, injectGrid, injectCount, injectItemList, itemListItems,
   fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo,
-  fetchNavTags, injectNavPills
+  fetchNavTags, injectNavPills, injectCategoryIntro
 } from '../_lib.js';
 
 export async function onRequest(context) {
@@ -30,6 +30,7 @@ export async function onRequest(context) {
       const cats = await fetchCategories();
       const seo = buildFilterSeo({ category: filters.category, tag: filters.tag, lang: 'en', cats });
       html = applyFilterSeo(html, seo);
+      html = injectCategoryIntro(html, { category: filters.category, lang: 'en', cats });
     } else {
       html = applySeoOverride(html, await fetchSeoOverride('en/products.html'));
     }

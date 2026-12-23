@@ -881,3 +881,54 @@ export function injectNavPills(html, tags, lang) {
   const afterOcc = injectContainer(html, 'navOccasions', buildNavPillsHtml(tags.occasions, lang));
   return injectContainer(afterOcc, 'navFlowers', buildNavPillsHtml(tags.flowers, lang));
 }
+
+// ===================== 首页 Hero 轮播 SSR =====================
+// 解析 hero_images（字符串 JSON / 对象 / 纯 URL），回退 hero_image
+function parseHeroItems(settings) {
+  const raw = settings.hero_images;
+  let items = [];
+  if (Array.isArray(raw) && raw.length) {
+    items = raw.map(x => {
+      if (typeof x === 'string') {
+        try { const o = JSON.parse(x); if (o && typeof o === 'object' && o.url) return o; } catch {}
+        return { url: x, link: '', text: '' };
+      }
+      return { url: (x && x.url) || '', link: (x && x.link) || '', text: (x && x.text) || '' };
+    }).filter(o => o.url);
+  } else if (settings.hero_image) {
+    items = [{ url: settings.hero_image, link: '', text: '' }];
+  }
+  return items;
+}
+
+export function injectHeroSlides(html, settings) {
+  if (!settings) return html;
+  const items = parseHeroItems(settings);
+  if (!items.length) return html;
+  const slides = items.map((o, i) => {
+    const active = i === 0 ? ' active' : '';
+    const cta = o.text
+      ? `<a class="hero-slide-cta"${o.link ? ` href="${esc(o.link)}"` : ''}>${esc(o.text)}</a>`
+      : '';
+    return `<div class="hero-slide${active}"${o.link ? ` data-link="${esc(o.link)}"` : ''} style="background-image:url('${esc(o.url)}')">${cta}</div>`;
+  }).join('');
+  const dots = items.map((_, i) => `<div class="hero-dot${i === 0 ? ' active' : ''}"></div>`).join('');
+  html = injectContainer(html, 'heroSlides', slides);
+  html = injectContainer(html, 'heroDots', dots);
+  return html;
+}
+
+// ===================== 列表页分类描述正文 SSR =====================
+export function injectCategoryIntro(html, { category, lang, cats }) {
+  if (!category || !Array.isArray(cats) || !cats.length) return html;
+  const cat = cats.find(c => String(c.id) === String(category)) || cats.find(c => c.name_zh === category);
+  if (!cat) return html;
+  const descRaw = lang === 'en' ? (cat.description_en || cat.description || '') : (cat.description || '');
+  if (!descRaw || !descRaw.trim()) return html;
+  const block = `<div id="categoryIntro" style="max-width:900px;margin:0 auto 26px;padding:18px 22px;font-size:14px;line-height:1.9;color:#555;background:#faf7f2;border-left:4px solid #c9a227;border-radius:6px;text-align:left;">${descRaw}</div>`;
+  const re = /<div class="filter-section">/;
+  if (re.test(html)) {
+    return html.replace(re, () => `${block}<div class="filter-section">`);
+  }
+  return html;
+}
