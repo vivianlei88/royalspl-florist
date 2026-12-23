@@ -458,32 +458,20 @@
             if (!settings) { console.log('沒有設置數據'); return; }
             console.log('設置數據:', settings);
             
-            var heroContent = document.querySelector('.hero-content');
-            var hasAnyText = false;
             var ctaLink = settings.hero_cta_link || '';
             if (ctaLink && !/^https?:\/\//i.test(ctaLink) && ctaLink.indexOf('/en/') !== 0) {
                 ctaLink = '/en/' + ctaLink.replace(/^\//, '');
             }
             var heroTitleVal = settings.hero_title_en || settings.hero_title || '';
             var heroSubtitleVal = settings.hero_subtitle_en || settings.hero_subtitle || '';
-            if (heroTitleVal && heroTitleVal.trim()) {
-                var t = document.getElementById('heroTitle');
-                if (t) { t.textContent = heroTitleVal; t.style.display = ''; }
-                hasAnyText = true;
-            } else {
-                var t = document.getElementById('heroTitle');
-                if (t) t.style.display = 'none';
-            }
 
-            if (heroSubtitleVal && heroSubtitleVal.trim()) {
-                var s = document.getElementById('heroSubtitle');
-                if (s) { s.textContent = heroSubtitleVal; s.style.display = ''; }
-                hasAnyText = true;
-            } else {
-                var s = document.getElementById('heroSubtitle');
-                if (s) s.style.display = 'none';
-            }
-            
+            // Hero 主/副标题仅作 SEO / 屏读保留，CSS 已屏读隐藏，不在图上显示
+            var t = document.getElementById('heroTitle');
+            if (t) t.textContent = heroTitleVal || '';
+
+            var s = document.getElementById('heroSubtitle');
+            if (s) s.textContent = heroSubtitleVal || '';
+
             // Hero Banner carousel (per-slide CTA text & link: items may be URL string, JSON-string object or {url, link, text} object)
             function heroItem(x) {
                 if (typeof x === 'string') {
@@ -504,13 +492,7 @@
                 heroImages = [settings.hero_image];
             }
             initHeroSlides(heroImages, heroImageTexts, heroImageLinks, settings.hero_cta_text_en || settings.hero_cta_text || '', ctaLink);
-            
-            if (!hasAnyText && heroContent) {
-                heroContent.style.display = 'none';
-            } else if (hasAnyText && heroContent) {
-                heroContent.style.display = '';
-            }
-            
+
             var aboutTxt = settings.about_text_en || settings.about_text || '';
             if (aboutTxt) {
                 var a = document.getElementById('aboutText');
@@ -836,9 +818,6 @@
 
     document.addEventListener('DOMContentLoaded', function() {         siteInitCurrency();         siteRenderCurrencyBtn();
         if (window.supabase && !supabaseClient) { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-        // 先隱藏默認Hero文字，等待數據庫設置載入
-        var heroContent = document.querySelector('.hero-content');
-        if (heroContent) heroContent.style.display = 'none';
         loadHomepageSettings();
         loadCollectionCards();
         loadFeaturedProducts();

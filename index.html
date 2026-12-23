@@ -550,28 +550,14 @@
             var settings = result.data && result.data[0];
             if (!settings) { console.log('沒有設置數據'); return; }
             console.log('設置數據:', settings);
-            
-            var heroContent = document.querySelector('.hero-content');
-            var hasAnyText = false;
-            
-            if (settings.hero_title && settings.hero_title.trim()) {
-                var t = document.getElementById('heroTitle');
-                if (t) { t.textContent = settings.hero_title; t.style.display = ''; }
-                hasAnyText = true;
-            } else {
-                var t = document.getElementById('heroTitle');
-                if (t) t.style.display = 'none';
-            }
-            
-            if (settings.hero_subtitle && settings.hero_subtitle.trim()) {
-                var s = document.getElementById('heroSubtitle');
-                if (s) { s.textContent = settings.hero_subtitle; s.style.display = ''; }
-                hasAnyText = true;
-            } else {
-                var s = document.getElementById('heroSubtitle');
-                if (s) s.style.display = 'none';
-            }
-            
+
+            // Hero 主/副标题仅作 SEO / 屏读保留，CSS 已屏读隐藏，不在图上显示
+            var t = document.getElementById('heroTitle');
+            if (t) t.textContent = settings.hero_title || '';
+
+            var s = document.getElementById('heroSubtitle');
+            if (s) s.textContent = settings.hero_subtitle || '';
+
             // Hero Banner 轮播（每張圖獨立按鈕文字與連結：hero_images 元素可為 URL 字串、JSON字串物件或 {url, link, text} 物件）
             function heroItem(x) {
                 if (typeof x === 'string') {
@@ -592,13 +578,7 @@
                 heroImages = [settings.hero_image];
             }
             initHeroSlides(heroImages, heroImageTexts, heroImageLinks, settings.hero_cta_text || '', settings.hero_cta_link || '');
-            
-            if (!hasAnyText && heroContent) {
-                heroContent.style.display = 'none';
-            } else if (hasAnyText && heroContent) {
-                heroContent.style.display = '';
-            }
-            
+
             if (settings.about_text) {
                 var a = document.getElementById('aboutText');
                 if (a) a.innerHTML = settings.about_text;
@@ -788,9 +768,6 @@
 
     document.addEventListener('DOMContentLoaded', function() {         siteInitCurrency();         siteRenderCurrencyBtn();
         if (window.supabase && !supabaseClient) { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
-        // 先隱藏默認Hero文字，等待數據庫設置載入
-        var heroContent = document.querySelector('.hero-content');
-        if (heroContent) heroContent.style.display = 'none';
         loadHomepageSettings();
         loadCollectionCards();
         loadFeaturedProducts();

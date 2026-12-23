@@ -329,16 +329,19 @@ button {
     background-color: rgba(0, 0, 0, 0.4);
 }
 
+/* Hero 主/副标题：成品轮播图已自带烧录标语，文本层不在图上显示，
+   仅作 SEO H1 / 关键词与屏读保留，采用屏读隐藏（sr-only）样式，留在 DOM 中。 */
 .hero-content {
     position: absolute;
-    bottom: 16%;
-    right: 0;
-    z-index: 10;
-    text-align: right;
-    color: var(--white);
-    padding: 20px 40px;
-    box-sizing: border-box;
-    max-width: 62%;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 .hero-title {
@@ -746,12 +749,6 @@ button {
 }
 
 @media (max-width: 768px) {
-    .hero-content {
-        bottom: 12%;
-        max-width: 85%;
-        padding: 15px 20px;
-    }
-    
     .hero-slide-cta {
         bottom: 10%;
         right: 16px;
