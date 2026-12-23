@@ -234,3 +234,69 @@ export function itemListItems(products, lang) {
     url: base + p.id
   }));
 }
+
+// 详情页正文 SSR：画廊 + 名称/价格/库存/描述/香氛/规格矩阵
+export function buildDetailBody(p, lang) {
+  const zh = lang === 'zh';
+  const name = zh ? (p.name_zh || p.name_en || '') : (p.name_en || p.name_zh || '');
+  const nameEn = p.name_en || '';
+  const desc = zh ? (p.description || '') : (p.description_en || p.description || '');
+  const flowers = zh ? (p.specs_flowers || 'N/A') : (p.specs_flowers_en || p.specs_flowers || 'N/A');
+  const origin = zh ? (p.specs_origin || 'N/A') : (p.specs_origin_en || p.specs_origin || 'N/A');
+  const size = zh ? (p.specs_size || 'N/A') : (p.specs_size_en || p.specs_size || 'N/A');
+  const scent = zh ? (p.scent_notes || []) : (p.scent_notes_en || p.scent_notes || []);
+  const isPre = p.stock === '預訂' || p.is_preorder === true;
+  const stockCls = isPre ? 'status-pre-order' : 'status-in-stock';
+  const stockText = zh
+    ? (isPre ? '預訂 ' + (p.delivery_days || 3) + ' 天' : '現貨')
+    : (isPre ? 'Pre-order, ' + (p.delivery_days || 3) + ' days' : 'In Stock');
+  const imgs = (p.images && p.images.length > 0) ? p.images : (p.image_url ? [p.image_url] : []);
+
+  let gallery = '';
+  if (imgs.length > 0) {
+    gallery += '<div class="detail-gallery">';
+    gallery += `<div class="detail-main-image"><img src="${esc(imgs[0])}" alt="${esc(name)}" style="width:100%;height:100%;object-fit:cover;"></div>`;
+    if (imgs.length > 1) {
+      gallery += '<div class="detail-thumbs">';
+      imgs.forEach((u, ti) => {
+        gallery += `<div class="thumb-item${ti === 0 ? ' active' : ''}"><img src="${esc(u)}" alt="${esc(name)} ${ti + 1}" loading="lazy"></div>`;
+      });
+      gallery += '</div>';
+    }
+    gallery += '</div>';
+  } else {
+    gallery = `<div class="detail-image-area"><span class="detail-emoji">${esc(p.emoji || '')}</span></div>`;
+  }
+
+  let scentHtml = '';
+  if (scent.length > 0) {
+    scentHtml = '<div class="scent-notes"><p class="scent-label">' + (zh ? 'SCENT NOTES 香氣筆記' : 'SCENT NOTES') + '</p><div class="scent-pills">';
+    scent.forEach(s => { scentHtml += `<span class="scent-pill">${esc(s)}</span>`; });
+    scentHtml += '</div></div>';
+  }
+
+  const specsRows = [
+    [zh ? '花材' : 'Flowers', flowers],
+    [zh ? '產地' : 'Origin', origin],
+    [zh ? '規格' : 'Specifications', size]
+  ].map(([k, v]) => `<div class="spec-row"><span class="spec-label">${esc(k)}</span><span class="spec-value">${esc(v)}</span></div>`).join('');
+
+  let html = '<div class="detail-container" id="detailContainer">';
+  html += `<div class="detail-left-col">${gallery}</div>`;
+  html += '<div class="detail-info-area">';
+  if (nameEn) html += `<p class="detail-subtitle-en">${esc(nameEn)}</p>`;
+  html += `<h1 class="detail-title-zh">${esc(name)}</h1>`;
+  html += `<div class="detail-status ${stockCls}">${esc(stockText)}</div>`;
+  html += `<p class="detail-price">HK$${p.price}</p>`;
+  if (desc) html += `<p class="detail-description">${esc(desc)}</p>`;
+  html += scentHtml;
+  html += `<div class="specs-matrix">${specsRows}</div>`;
+  html += '</div></div>';
+  return html;
+}
+
+// 替换 #detailContainer 占位为完整 SSR 正文
+export function injectDetailBody(html, bodyHtml) {
+  const re = /<div class="detail-container" id="detailContainer">[\s\S]*?<\/div>\s*<\/div>/;
+  return html.replace(re, () => bodyHtml);
+}

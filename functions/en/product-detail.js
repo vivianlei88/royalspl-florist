@@ -1,3 +1,5 @@
+import { esc, setMeta, buildDetailBody, injectDetailBody } from '../_lib.js';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -29,7 +31,6 @@ export async function onRequest(context) {
 
         const isPre = p.stock === '預訂' || p.is_preorder === true;
         const avail = isPre ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock';
-        const availText = isPre ? 'Pre-order, ' + (p.delivery_days || 3) + ' days' : 'In stock';
         const pageUrl = `https://www.royalspl.shop/en/product-detail?id=${encodeURIComponent(productId)}`;
 
         // 标题：SEO 标题不含中文才用，否则英文名 + 品牌后缀
@@ -66,18 +67,11 @@ export async function onRequest(context) {
           ld.offers.priceCurrency = 'HKD';
           ld.offers.price = String(price);
           ld.offers.availability = avail;
-          html = html.replace(ldRe, `<script type="application/ld+json" id="productJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
+          html = html.replace(ldRe, () => `<script type="application/ld+json" id="productJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
         }
 
-        // 4) 首屏静态概要
-        const skeleton = `
-            <div class="detail-image-area"><img src="${esc(image)}" alt="${esc(nameEn)}" style="width:100%;height:100%;object-fit:cover;"></div>
-            <div>
-              <h1>${esc(nameEn)}</h1>
-              <p>HK$${price}</p>
-              <p>${availText}</p>
-            </div>`;
-        html = html.replace(/(<div class="detail-container" id="detailContainer">)\s*<div[^>]*>[\s\S]*?<\/div>/, `$1${skeleton}`);
+        // 4) 注入完整详情正文（画廊/名称/价格/描述/香氛/规格）
+        html = injectDetailBody(html, buildDetailBody(p, 'en'));
       }
     } catch (e) {
       console.log('en/product-detail SSR error:', e);
@@ -87,15 +81,4 @@ export async function onRequest(context) {
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
   });
-}
-
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-function setMeta(html, attr, key, val) {
-  const re = new RegExp(`(<meta[^>]*${attr}="${key}"[^>]*content=")[^"]*(")`, 'i');
-  return html.replace(re, `$1${esc(val)}$2`);
 }

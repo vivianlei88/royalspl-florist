@@ -1,3 +1,5 @@
+import { esc, setMeta, buildDetailBody, injectDetailBody } from './_lib.js';
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -22,7 +24,6 @@ export async function onRequest(context) {
         const p = products[0];
         const price = p.price || 0;
         const nameZh = p.name_zh || p.name_en || 'RoyalSpl Florist 花藝產品';
-        const nameEn = p.name_en || p.name_zh || 'RoyalSpl Florist Product';
         const descZh = (p.seo_description || p.description || '').replace(/</g, '&lt;').substring(0, 150);
         let image = 'https://www.royalspl.shop/assets/og-share.jpg';
         if (p.images && Array.isArray(p.images) && p.images.length > 0) image = p.images[0];
@@ -30,7 +31,6 @@ export async function onRequest(context) {
 
         const isPre = p.stock === '預訂' || p.is_preorder === true;
         const avail = isPre ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock';
-        const availText = isPre ? '預訂 ' + (p.delivery_days || 3) + ' 天' : '現貨';
         const pageUrl = `https://www.royalspl.shop/product-detail?id=${encodeURIComponent(productId)}`;
 
         // 标题：优先 SEO 标题，否则名称 + 价格 + 品牌后缀
@@ -66,18 +66,11 @@ export async function onRequest(context) {
           ld.offers.priceCurrency = 'HKD';
           ld.offers.price = String(price);
           ld.offers.availability = avail;
-          html = html.replace(ldRe, `<script type="application/ld+json" id="productJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
+          html = html.replace(ldRe, () => `<script type="application/ld+json" id="productJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
         }
 
-        // 4) 首屏静态概要（供不执行 JS 的爬虫读取；前端 hydrate 会整体覆盖）
-        const skeleton = `
-            <div class="detail-image-area"><img src="${esc(image)}" alt="${esc(nameZh)}" style="width:100%;height:100%;object-fit:cover;"></div>
-            <div>
-              <h1>${esc(nameZh)}</h1>
-              <p>HK$${price}</p>
-              <p>${availText}</p>
-            </div>`;
-        html = html.replace(/(<div class="detail-container" id="detailContainer">)\s*<div[^>]*>[\s\S]*?<\/div>/, `$1${skeleton}`);
+        // 4) 注入完整详情正文（画廊/名称/价格/描述/香氛/规格）
+        html = injectDetailBody(html, buildDetailBody(p, 'zh'));
       }
     } catch (e) {
       console.log('product-detail SSR error:', e);
@@ -87,15 +80,4 @@ export async function onRequest(context) {
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
   });
-}
-
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-function setMeta(html, attr, key, val) {
-  const re = new RegExp(`(<meta[^>]*${attr}="${key}"[^>]*content=")[^"]*(")`, 'i');
-  return html.replace(re, `$1${esc(val)}$2`);
 }
