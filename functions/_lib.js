@@ -403,3 +403,206 @@ export function injectDetailBody(html, bodyHtml) {
   const re = /<div class="detail-container" id="detailContainer">[\s\S]*?<\/div>\s*<\/div>/;
   return html.replace(re, () => bodyHtml);
 }
+
+// ===================== 博客 SSR =====================
+export async function fetchBlogPosts(limit = 10) {
+  const select = 'id,title,title_en,content,content_en,image_url,created_at,excerpt,category';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?is_published=eq.true&select=${select}&order=created_at.desc&limit=${limit}`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  return Array.isArray(arr) ? arr : [];
+}
+
+export async function fetchBlogPost(id) {
+  const select = 'id,title,title_en,content,content_en,image_url,created_at,updated_at,excerpt,category,slug';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${encodeURIComponent(id)}&is_published=eq.true&select=${select}`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
+}
+
+function blogName(p, lang) { return lang === 'en' ? (p.title_en || p.title || '') : (p.title || p.title_en || ''); }
+
+function plainText(content) {
+  if (!content) return '';
+  try {
+    const blocks = JSON.parse(content);
+    if (Array.isArray(blocks)) {
+      return blocks.map(b => (b.content && b.content.text) ? b.content.text : '').join(' ').trim();
+    }
+  } catch { /* 纯文本 */ }
+  return String(content).replace(/<[^>]+>/g, '').trim();
+}
+
+// 博客列表卡片
+export function buildBlogCard(p, lang) {
+  const name = blogName(p, lang);
+  const summary = (p.excerpt || plainText(p.content_en || p.content || '')).slice(0, 100);
+  const date = (p.created_at || '').slice(0, 10);
+  const img = p.image_url || '';
+  let h = '<div class="post-card">';
+  if (img) h += `<img src="${esc(img)}" class="post-cover" alt="${esc(name)} - RoyalSpl Florist Hong Kong">`;
+  h += `<div class="post-body"><h2 class="post-title"><a href="blog-detail?id=${p.id}">${esc(name)}</a></h2>`;
+  if (summary) h += `<p class="post-summary">${esc(summary)}</p>`;
+  if (date) h += `<p class="post-date">${esc(date)}</p>`;
+  h += '</div></div>';
+  return h;
+}
+
+// 博客正文：纯文本按段落转 <p>
+export function buildArticleBody(p, lang) {  const name = blogName(p, lang);
+  const raw = lang === 'en' ? (p.content_en || p.content || '') : (p.content || p.content_en || '');
+  const date = (p.created_at || '').slice(0, 10);
+  let html = `<h1 class="article-title">${esc(name)}</h1>`;
+  if (date) html += `<p class="article-date">${esc(date)}</p>`;
+  if (p.image_url) html += `<img src="${esc(p.image_url)}" class="article-cover" alt="${esc(name)}">`;
+  const paras = String(raw).split(/\n\s*\n|\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (paras.length) {
+    paras.forEach(pa => { html += `<div class="block"><p>${esc(pa)}</p></div>`; });
+  }
+  return html;
+}
+
+// 博客详情：注入 title / meta / BlogPosting JSON-LD
+export function injectBlogHead(html, post, lang, pageUrl) {
+  const name = blogName(post, lang);
+  const desc = (post.excerpt || plainText(post.content_en || post.content || '')).slice(0, 160);
+  const image = post.image_url || 'https://www.royalspl.shop/assets/og-share.jpg';
+  const date = post.created_at || '';
+  const title = lang === 'en'
+    ? `${name} | RoyalSpl Florist Hong Kong Flower Delivery`
+    : `${name} | RoyalSpl Florist 香港花店`;
+
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`);
+  html = setMeta(html, 'name', 'description', desc);
+  html = setMeta(html, 'property', 'og:title', title);
+  html = setMeta(html, 'property', 'og:description', desc);
+  html = setMeta(html, 'property', 'og:image', image);
+  html = setMeta(html, 'property', 'og:url', pageUrl);
+  html = setMeta(html, 'name', 'twitter:title', title);
+  html = setMeta(html, 'name', 'twitter:description', desc);
+  html = setMeta(html, 'name', 'twitter:image', image);
+
+  const ldRe = /<script type="application\/ld\+json" id="blogJsonLd">([\s\S]*?)<\/script>/;
+  const m = html.match(ldRe);
+  if (m) {
+    const ld = JSON.parse(m[1]);
+    ld.headline = name;
+    ld.description = desc;
+    ld.image = image;
+    ld.datePublished = date;
+    ld.dateModified = post.updated_at || date;
+    if (!ld.mainEntityOfPage) ld.mainEntityOfPage = { '@type': 'WebPage' };
+    ld.mainEntityOfPage['@id'] = pageUrl;
+    html = html.replace(ldRe, () => `<script type="application/ld+json" id="blogJsonLd">\n${JSON.stringify(ld, null, 2)}\n</script>`);
+  }
+  return html;
+}
+
+// ===================== FAQ SSR =====================
+async function fetchSetting(key) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?setting_key=eq.${encodeURIComponent(key)}&select=setting_value`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  return Array.isArray(arr) && arr[0] ? arr[0].setting_value : null;
+}
+
+function parseFaqs(raw) {
+  const txt = String(raw || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+  const paras = txt.split(/\n\s*\n|\r?\n/).map(s => s.trim()).filter(Boolean);
+  const faqs = [];
+  let i = 0;
+  while (i < paras.length) {
+    const q = paras[i];
+    if (/[？?]/.test(q)) {
+      const ans = [];
+      let j = i + 1;
+      while (j < paras.length && !/[？?]$/.test(paras[j])) { ans.push(paras[j]); j++; }
+      faqs.push({ question: q, answer: ans.join(' ') });
+      i = j;
+    } else { i++; }
+  }
+  return faqs;
+}
+
+export async function fetchFaqs(lang) {
+  const key = lang === 'en' ? 'faq_content_en' : 'faq_content';
+  let raw = await fetchSetting(key);
+  if (lang === 'en' && (!raw || !String(raw).trim())) raw = await fetchSetting('faq_content');
+  return parseFaqs(raw);
+}
+
+export function buildFaqCards(faqs) {
+  if (!faqs || faqs.length === 0) return '<div class="empty-state"></div>';
+  return faqs.map((f, idx) =>
+    `<div class="faq-card${idx === 0 ? ' open' : ''}"><div class="faq-q" onclick="this.parentElement.classList.toggle('open')">` +
+    `<span class="q-text">${esc(f.question)}</span><span class="q-toggle">+</span></div>` +
+    `<div class="faq-a">${esc(f.answer)}</div></div>`
+  ).join('');
+}
+
+// ===================== 隐私政策 SSR =====================
+export async function fetchPrivacy(lang) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/privacy_policy?is_published=eq.true&select=content,content_en&limit=1`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  if (!Array.isArray(arr) || arr.length === 0) return '';
+  const row = arr[0];
+  const raw = lang === 'en' ? (row.content_en || row.content || '') : (row.content || row.content_en || '');
+  return parseMarkdown(raw);
+}
+
+// 复刻前端 parseMarkdown：标题/引用/列表/换行
+function parseMarkdown(raw) {
+  let html = String(raw || '').replace(/\r/g, '');
+  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  html = html.replace(/^> (.+)$/gm, '<blockquote style="border-left:3px solid #ddd;padding-left:12px;color:#666;margin:10px 0;font-style:italic;">$1</blockquote>');
+  html = html.replace(/^\d+\. (.+)$/gm, '<li style="margin:5px 0;">$1</li>');
+  html = html.replace(/\n/g, '<br>');
+  html = html.replace(/(<br>\s*){3,}/g, '<br><br>');
+  return html;
+}
+
+// 通用：把内容注入指定空壳容器
+export function injectContainer(html, id, content) {
+  const re = new RegExp(`(<div[^>]*id="${id}"[^>]*>)[\\s\\S]*?(</div>)`);
+  return html.replace(re, (m, g1, g2) => `${g1}\n${content}\n${g2}`);
+}
+
+// ===================== 配送运费表 SSR =====================
+export async function fetchShippingZones() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?setting_key=eq.global_shipping_zones&select=setting_value`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  if (!Array.isArray(arr) || !arr[0] || !arr[0].setting_value) return null;
+  try { return JSON.parse(arr[0].setting_value); } catch { return null; }
+}
+
+const FALLBACK_ZONES = [
+  { zone: '亞洲', fees: { standard: 120, medium: 450, large: 900, xl: 1800 } },
+  { zone: '中東', fees: { standard: 280, medium: 750, large: 1500, xl: 3000 } },
+  { zone: '大洋洲', fees: { standard: 180, medium: 600, large: 1300, xl: 2600 } },
+  { zone: '北美洲', fees: { standard: 250, medium: 700, large: 1400, xl: 2800 } },
+  { zone: '歐洲', fees: { standard: 280, medium: 750, large: 1500, xl: 3000 } },
+  { zone: '其他地區', fees: { standard: 300, medium: 800, large: 1600, xl: 3200 } }
+];
+
+export function buildShippingTable(zones, lang) {
+  const list = (zones && zones.length ? zones : FALLBACK_ZONES);
+  const head = lang === 'en'
+    ? ['Region', 'S', 'M', 'L', 'XL']
+    : ['地區', 'S 碼', 'M 碼', 'L 碼', 'XL 碼'];
+  let rows = `<tr><th>${head[0]}</th><th>${head[1]}</th><th>${head[2]}</th><th>${head[3]}</th><th>${head[4]}</th></tr>`;
+  list.forEach(z => {
+    const f = z.fees || {};
+    rows += `<tr><td>${esc(z.zone)}</td><td>HK$${f.standard || 0}</td><td>HK$${f.medium || 0}</td><td>HK$${f.large || 0}</td><td>HK$${f.xl || 0}</td></tr>`;
+  });
+  return `<table class="dlv-table">${rows}</table>`;
+}
