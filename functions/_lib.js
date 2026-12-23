@@ -431,18 +431,101 @@ export function buildRecommendHtml(list, lang) {
 }
 
 // 配送/退货/护理折叠区骨架（完整长文案由前端 hydrate 填充，此处供爬虫识别区块与政策要点）
-function buildFoldouts(lang) {
+// 详情页政策长文：退货政策 / 配送运费表 / 花材护理（边缘读取，供爬虫静态可见）
+export async function fetchDetailPolicy(lang) {
   const zh = lang !== 'en';
-  const ship = zh
-    ? { h: '配送規則', d: '香港本地配送：每天 10:00–18:00 專人速遞；訂單滿 HK$600 市區免費送貨。全球配送（乾花／永生花）按尺寸與目的地計費。' }
-    : { h: 'Delivery Policy', d: 'Hong Kong local delivery: daily 10:00–18:00 courier; free urban delivery over HK$600. Worldwide delivery (dried/preserved flowers) charged by size and destination.' };
-  const ret = zh
-    ? { h: '退換貨政策', d: '鮮花、乾花及永生花材屬手作易損及定制類藝品，售出後概不接受退換貨（不適用 7 天無理由退貨）。' }
-    : { h: 'Return & Refund Policy', d: 'Fresh, dried and preserved flowers are handcrafted, perishable and custom-made; returns and exchanges are not accepted after purchase.' };
-  const care = zh ? { h: '花材護理知識', d: '每日更換清水、斜剪花腳 45 度、避免陽光直射、定期清除枯萎花瓣。' }
-    : { h: 'Flower Care Tips', d: 'Change water daily, trim stems at 45 degrees, avoid direct sunlight, and remove wilted petals regularly.' };
-  const fold = f => `<div class="seo-collapsible"><div class="seo-header" onclick="toggleSeo(this)">${esc(f.h)} <span>+<\/span></div><div class="seo-content">${esc(f.d)}</div></div>`;
-  return `<div class="detail-seo-section" style="margin-top:30px;">${fold(ship)}${fold(ret)}${fold(care)}</div>`;
+  const [returnRaw, zones, careRaw] = await Promise.all([
+    fetchSetting(zh ? 'returns_content' : 'returns_content_en'),
+    fetchShippingZones(),
+    fetch(`${SUPABASE_URL}/rest/v1/flower_care?is_published=eq.true&select=content&limit=1`, {
+      headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+    }).then(r => r.json()).then(arr => (Array.isArray(arr) && arr[0] && arr[0].content) ? arr[0].content : null).catch(() => null)
+  ]);
+  return { returnRaw, zones, careRaw };
+}
+
+// 退货政策：纯文本问答，问句加粗标题，复刻前端 renderReturnPolicyText
+function renderReturnText(raw, zh) {
+  const txt = String(raw || '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
+  const paras = txt.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  if (!paras.length) return zh ? '<p>暫無內容</p>' : '<p>No content yet</p>';
+  return paras.map(p => /[？?]$/.test(p)
+    ? `<p style="margin:12px 0 4px;font-size:14px;font-weight:600;line-height:1.6;">${esc(p)}</p>`
+    : `<p style="margin:0 0 8px;font-size:14px;line-height:1.9;">${esc(p)}</p>`).join('');
+}
+
+// 配送折叠：本地配送 + 全球尺寸说明 + 运费表（复刻前端 loadDeliveryRulesContent）
+function buildDeliveryFoldout(zones, lang) {
+  const zh = lang !== 'en';
+  const zoneMap = { '亞洲': 'Asia', '北美洲': 'North America', '中東': 'Middle East', '大洋洲': 'Oceania', '歐洲': 'Europe', '其他': 'Other Regions' };
+  const list = Array.isArray(zones) && zones.length ? zones : null;
+  let rows = '';
+  if (list) {
+    rows = list.map(z => {
+      const f = z.fees || {};
+      const zn = zh ? z.zone : (zoneMap[z.zone] || z.zone);
+      return `<tr><td>${esc(zn)}</td><td>HK$${f.standard || 0}</td><td>HK$${f.medium || 0}</td><td>HK$${f.large || 0}</td><td>HK$${f.xl || 0}</td></tr>`;
+    }).join('');
+  }
+  const head = zh ? ['地區', 'S 碼', 'M 碼', 'L 碼', 'XL 碼'] : ['Region', 'S', 'M', 'L', 'XL'];
+  const table = rows ? `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:8px 0;"><tr style="background:#f7f1e8;">${head.map(h => `<th style="padding:6px;border:1px solid #e5dccb;">${esc(h)}</th>`).join('')}</tr>${rows}</table>` : '';
+  const body = zh
+    ? '<h4 style="margin:4px 0 6px;font-size:14px;">香港本地配送</h4>'
+      + '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.9;">'
+      + '<li>派送時間：每天 10:00–18:00，專人速遞配送</li>'
+      + '<li>訂單滿 HK$600：港島／九龍／新界市區免費送貨（全日時段 10:00–18:00，不指定時間）</li>'
+      + '<li>離島地區：另收 HK$300 附加費</li>'
+      + '<li>即日／緊急送貨及指定送貨時段：另收附加費（以結賬頁顯示為準）</li>'
+      + '<li>鮮花鑑賞期約 5–7 天，實際視環境、氣候、溫度而定</li></ul>'
+      + '<h4 style="margin:4px 0 6px;font-size:14px;">全球配送（乾花／永生花）</h4>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">標示「全球配送」的商品可寄送至全球多個國家及地區。快遞運費按商品<b>尺寸</b>（S 碼／M 碼／L 碼／XL 碼）<b>及重量</b>與目的地地區計算：</p>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;"><b>尺寸以花藝整體高度計算（含花材延伸）：</b></p>'
+      + '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.9;">'
+      + '<li>小件 S：高度 ≤ 50cm（最長 50cm）</li><li>中件 M：高度 50–80cm（最長 80cm）</li>'
+      + '<li>大件 L：高度 80–120cm（最長 120cm）</li><li>加大件 XL：高度 120–160cm（最長 160cm）</li></ul>'
+      + table
+      + '<p style="margin:10px 0 6px;font-size:14px;line-height:1.8;background:#f7f1e8;border:1px solid #e5dccb;border-radius:6px;padding:10px 12px;"><b>全球免運</b>：全球配送訂單買滿 <b>US$1,000（HK$7,800）</b>即免運費，適用於所有地區。</p>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">國際快遞預計 <b>7–14 個工作天</b>送達（實際以目的地海關及物流為準）。</p>'
+      + '<p style="margin:0;font-size:14px;line-height:1.8;">全球訂單僅支援 <b>信用卡／Apple Pay／Google Pay</b> 付款，不設現金或 FPS。結賬時選擇國家／地區即自動計算運費。</p>'
+      + '<p style="margin:10px 0 0;"><a href="delivery.html" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">詳見完整配送規則 →</a></p>'
+    : '<h4 style="margin:4px 0 6px;font-size:14px;">Hong Kong Local Delivery</h4>'
+      + '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.9;">'
+      + '<li>Delivery hours: every day 10:00–18:00, courier delivery</li>'
+      + '<li>Free delivery on orders over HK$600 (HK Island / Kowloon / New Territories urban areas, all-day slot 10:00–18:00, no specific time)</li>'
+      + '<li>Outlying islands: HK$300 surcharge</li>'
+      + '<li>Same-day / urgent delivery &amp; time slots: additional charge (as shown at checkout)</li>'
+      + '<li>Fresh flowers last approx. 5–7 days depending on environment</li></ul>'
+      + '<h4 style="margin:4px 0 6px;font-size:14px;">Worldwide Delivery (Dried &amp; Preserved Flowers)</h4>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">Items marked "Global Delivery" ship worldwide. Shipping is charged by package <b>size</b> (S / M / L / XL) <b>and weight</b> plus destination region:</p>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;"><b>Size is based on the overall height of the arrangement (including extending stems):</b></p>'
+      + '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.9;">'
+      + '<li>Size S: height ≤ 50cm (max 50cm)</li><li>Size M: height 50–80cm (max 80cm)</li>'
+      + '<li>Size L: height 80–120cm (max 120cm)</li><li>Size XL: height 120–160cm (max 160cm)</li></ul>'
+      + table
+      + '<p style="margin:10px 0 6px;font-size:14px;line-height:1.8;background:#f7f1e8;border:1px solid #e5dccb;border-radius:6px;padding:10px 12px;"><b>Free Worldwide Shipping</b>: Free shipping on global orders over <b>US$1,000 (HK$7,800)</b>, applicable to all regions.</p>'
+      + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">International courier: estimated <b>7–14 business days</b> (subject to destination customs &amp; logistics).</p>'
+      + '<p style="margin:0;font-size:14px;line-height:1.8;">International orders support <b>Credit Card / Apple Pay / Google Pay</b> only. Select your country at checkout for the fee.</p>'
+      + '<p style="margin:10px 0 0;"><a href="/en/delivery.html" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">View full delivery policy →</a></p>';
+  return body;
+}
+
+function buildCareFoldout(careRaw, lang) {
+  const zh = lang !== 'en';
+  if (careRaw && String(careRaw).trim()) return parseMarkdown(careRaw);
+  return zh ? '每日更換清水、斜剪花腳 45 度、避免陽光直射、定期清除枯萎花瓣。'
+    : 'Change water daily, trim stems at 45 degrees, avoid direct sunlight, and remove wilted petals regularly.';
+}
+
+function buildFoldouts(lang, policy = {}) {
+  const zh = lang !== 'en';
+  const ship = zh ? { h: '配送規則' } : { h: 'Delivery Policy' };
+  const ret = zh ? { h: '退換貨政策' } : { h: 'Return & Refund Policy' };
+  const care = zh ? { h: '花材護理知識' } : { h: 'Flower Care Tips' };
+  const fold = (f, inner) => `<div class="seo-collapsible"><div class="seo-header" onclick="toggleSeo(this)">${esc(f.h)} <span>+<\/span></div><div class="seo-content">${inner}</div></div>`;
+  const shipBody = buildDeliveryFoldout(policy.zones, lang);
+  const retBody = renderReturnText(policy.returnRaw, zh);
+  const careBody = buildCareFoldout(policy.careRaw, lang);
+  return `<div class="detail-seo-section" style="margin-top:30px;">${fold(ship, shipBody)}${fold(ret, retBody)}${fold(care, careBody)}</div>`;
 }
 
 // 详情页正文 SSR：画廊 + 名称/价格/库存/描述/香氛/规格矩阵
@@ -503,7 +586,7 @@ export function buildDetailBody(p, lang, extras = {}) {
   if (desc) html += `<p class="detail-description">${esc(desc)}</p>`;
   html += scentHtml;
   html += `<div class="specs-matrix">${specsRows}</div>`;
-  html += buildFoldouts(lang);
+  html += buildFoldouts(lang, extras.policy || {});
   html += buildAddonsHtml(addons, lang);
   html += '</div></div>';
   html += buildRecommendHtml(recommend, lang);
@@ -735,4 +818,66 @@ export function injectHomeAbout(html, settings, lang) {
   const about = lang === 'en' ? (settings.about_text_en || '') : (settings.about_text || '');
   if (!about || !about.trim()) return html;
   return html.replace(/(<p[^>]*id="aboutText"[^>]*>)[\s\S]*?<\/p>/, (m, p1) => `${p1}${about}</p>`);
+}
+
+// ===================== 列表页标签内链 pill SSR =====================
+// 英文标签显示名（occasion/flower 命中项；未命中回退中文，与前端 translateTag 行为一致）
+const TAG_TRANSLATIONS = {
+  '戀愛': 'Love', '生日': 'Birthday', '情人節': "Valentine's Day", '母親節': "Mother's Day",
+  '中秋節': 'Mid-Autumn Festival', '畢業季': 'Graduation', '聖誕節': 'Christmas',
+  '婚禮': 'Wedding', '紀念日': 'Anniversary', '探病': 'Get Well', '開張': 'Grand Opening',
+  '喬遷': 'Housewarming', '商務送禮': 'Business Gift', '企業周年': 'Corporate Anniversary', '求婚': 'Proposal',
+  '玫瑰': 'Rose', '鬱金香': 'Tulip', '芍藥': 'Peony', '百合': 'Lily', '康乃馨': 'Carnation',
+  '向日葵': 'Sunflower', '滿天星': "Baby's Breath", '蘭花': 'Orchid', '牡丹': 'Peony', '進口鮮花': 'Imported Flowers',
+  '配草': 'Filler Greenery', '尤加利葉': 'Eucalyptus', '飛燕草': 'Delphinium', '洋桔梗': 'Eustoma',
+  '繡球花': 'Hydrangea', '乒乓': 'Ping Pong', '進口千代': 'Imported Orchid', '進口蝴蝶蘭': 'Imported Phalaenopsis',
+  '鳶尾花': 'Iris', '蕾絲花': 'Lace Flower', '奧斯汀玫瑰': 'Austin Rose', '小菊': 'Mum'
+};
+
+export async function fetchNavTags() {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/tag_settings?is_active=eq.true&select=tag_type,tag_name&order=sort_order.asc`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  const arr = await res.json();
+  const out = { occasions: [], flowers: [] };
+  if (!Array.isArray(arr)) return out;
+  arr.forEach(t => {
+    if (t.tag_type === 'occasion') out.occasions.push(t.tag_name);
+    else if (t.tag_type === 'flower') out.flowers.push(t.tag_name);
+  });
+  return out;
+}
+
+function tagLink(zh, lang) {
+  if (lang === 'en') {
+    const slug = TAG_SLUG[zh] || encodeURIComponent(zh);
+    return `/en/products.html?tag=${slug}`;
+  }
+  return `products.html?tag=${encodeURIComponent(zh)}`;
+}
+
+function tagLabel(zh, lang) {
+  return lang === 'en' ? (TAG_TRANSLATIONS[zh] || zh) : zh;
+}
+
+export function buildNavPillsHtml(tags, lang) {
+  const SHOW = 8;
+  const shown = tags.slice(0, SHOW);
+  const extra = tags.slice(SHOW);
+  const pill = zh => `<a href="${tagLink(zh, lang)}" class="nav-pill">${esc(tagLabel(zh, lang))}</a>`;
+  let html = shown.map(pill).join('');
+  if (extra.length > 0) {
+    html += '<div class="nav-pill-extra" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">';
+    html += extra.map(pill).join('');
+    html += '</div>';
+  }
+  const more = lang === 'en' ? '/en/categories.html' : 'categories.html';
+  const moreTxt = lang === 'en' ? 'More' : '更多';
+  html += `<a href="${more}" class="nav-more-link">${moreTxt}<span class="nav-more-arrow">→</span></a>`;
+  return html;
+}
+
+export function injectNavPills(html, tags, lang) {
+  const afterOcc = injectContainer(html, 'navOccasions', buildNavPillsHtml(tags.occasions, lang));
+  return injectContainer(afterOcc, 'navFlowers', buildNavPillsHtml(tags.flowers, lang));
 }

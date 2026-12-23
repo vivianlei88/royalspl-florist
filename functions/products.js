@@ -1,6 +1,7 @@
 import {
   fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems,
-  fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo
+  fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo,
+  fetchNavTags, injectNavPills
 } from './_lib.js';
 
 export async function onRequest(context) {
@@ -22,6 +23,8 @@ export async function onRequest(context) {
       html = injectCount(html, 'productsCount', `共 ${products.length} 款花藝`);
       html = injectItemList(html, itemListItems(products, 'zh'));
     }
+    const tags = await fetchNavTags();
+    html = injectNavPills(html, tags, 'zh');
     const hasFilter = filters.tag || filters.category || filters.q;
     if (hasFilter) {
       const cats = await fetchCategories();
