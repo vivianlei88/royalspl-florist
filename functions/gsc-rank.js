@@ -415,7 +415,7 @@ export async function onRequestGet(context) {
         clicks: r.clicks,
         impressions: r.impressions,
         position: r.position ? Math.round(r.position * 100) / 100 : null
-      })).slice(0, 50);
+      }));
       return json({ ok: true, siteUrl: siteP, totalPagesWithImpressions: rowsP.length, top: top }, 200, corsHeaders);
     }
 
