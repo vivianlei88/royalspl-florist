@@ -918,6 +918,20 @@ export function injectHeroSlides(html, settings) {
   return html;
 }
 
+// 注入首页 Hero 主标题 / 副标题到静态 HTML（供不跑 JS 的爬虫直接读取）
+export function injectHeroText(html, settings, lang) {
+  if (!settings) return html;
+  const title = lang === 'en' ? (settings.hero_title_en || settings.hero_title || '') : (settings.hero_title || '');
+  const subtitle = lang === 'en' ? (settings.hero_subtitle_en || settings.hero_subtitle || '') : (settings.hero_subtitle || '');
+  if (title && title.trim()) {
+    html = html.replace(/(<h1[^>]*id="heroTitle"[^>]*>)[\s\S]*?(<\/h1>)/, (m, p1, p2) => `${p1}${esc(title)}${p2}`);
+  }
+  if (subtitle && subtitle.trim()) {
+    html = html.replace(/(<p[^>]*id="heroSubtitle"[^>]*>)[\s\S]*?(<\/p>)/, (m, p1, p2) => `${p1}${esc(subtitle)}${p2}`);
+  }
+  return html;
+}
+
 // ===================== 列表页分类描述正文 SSR =====================
 export function injectCategoryIntro(html, { category, lang, cats }) {
   if (!category || !Array.isArray(cats) || !cats.length) return html;
