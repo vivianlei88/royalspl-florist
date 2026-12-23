@@ -1,6 +1,6 @@
 import {
   fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems,
-  fetchSeoOverride, applySeoOverride
+  fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo
 } from './_lib.js';
 
 export async function onRequest(context) {
@@ -23,7 +23,11 @@ export async function onRequest(context) {
       html = injectItemList(html, itemListItems(products, 'zh'));
     }
     const hasFilter = filters.tag || filters.category || filters.q;
-    if (!hasFilter) {
+    if (hasFilter) {
+      const cats = await fetchCategories();
+      const seo = buildFilterSeo({ category: filters.category, tag: filters.tag, lang: 'zh', cats });
+      html = applyFilterSeo(html, seo);
+    } else {
       html = applySeoOverride(html, await fetchSeoOverride('products.html'));
     }
   } catch (e) {

@@ -33,6 +33,86 @@ export function applySeoOverride(html, seo) {
   return html;
 }
 
+// 英文站标签 slug ↔ 中文（与 js/tag-slug.js 对齐）
+const TAG_SLUG = {
+  '戀愛': 'romance', '生日': 'birthday', '情人節': 'valentines-day', '母親節': 'mothers-day',
+  '中秋節': 'mid-autumn-festival', '畢業季': 'graduation', '聖誕節': 'christmas',
+  '婚禮': 'wedding', '紀念日': 'anniversary', '探病': 'get-well', '開張': 'grand-opening',
+  '喬遷': 'housewarming', '商務送禮': 'business-gifting', '企業周年': 'corporate-anniversary',
+  '裝飾擺設': 'decorative-display', '求婚': 'proposal', '空間設計': 'space-design',
+  '玫瑰': 'rose', '鬱金香': 'tulip', '芍藥': 'peony', '百合': 'lily', '康乃馨': 'carnation',
+  '向日葵': 'sunflower', '滿天星': 'babys-breath', '蘭花': 'orchid', '牡丹': 'tree-peony',
+  '進口鮮花': 'imported-flowers', '蝴蝶蘭': 'phalaenopsis', '尤加利葉': 'eucalyptus',
+  '飛燕草': 'delphinium', '洋桔梗': 'lisianthus', '繡球花': 'hydrangea', '乒乓': 'ping-pong',
+  '進口千代': 'imported-senryo', '進口蝴蝶蘭': 'imported-phalaenopsis', '配草': 'greenery',
+  '鳶尾花': 'iris', '蕾絲花': 'queen-annes-lace', '乾花': 'dried-flowers', '洋牡丹': 'ranunculus',
+  '奧斯汀玫瑰': 'austin-rose', '小菊': 'mum',
+  '全球配送': 'global-delivery', '即日鮮花': 'same-day-flowers'
+};
+const SLUG_TAG = {};
+Object.keys(TAG_SLUG).forEach(zh => { SLUG_TAG[TAG_SLUG[zh]] = zh; });
+
+function slugToText(slug) {
+  return String(slug).replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// 生成分类/标签筛选结果页的专属 title/description（复刻前端 updateDynamicSeo）
+export function buildFilterSeo({ category, tag, lang, cats }) {
+  const isEn = lang === 'en';
+
+  if (category) {
+    const cat = cats.find(c => String(c.id) === String(category)) || cats.find(c => c.name_zh === category);
+    if (cat) {
+      const name = isEn ? (cat.name_en || cat.name_zh) : cat.name_zh;
+      const descRaw = isEn ? (cat.description_en || cat.description || '') : (cat.description || '');
+      const title = isEn
+        ? `${name} | Hong Kong Florist | RoyalSpl Flower Delivery`
+        : `${name}｜香港花店鮮花速遞｜RoyalSpl Florist`;
+      let desc = descRaw ? descRaw.substring(0, 150) : (isEn
+        ? `Shop ${name} bouquets at RoyalSpl, Hong Kong premium florist. Fresh flowers with fast delivery across HK - ideal for birthdays, Valentine's Day and anniversaries.`
+        : `瀏覽 ${name} 花藝系列，香港花店 RoyalSpl Florist 提供新鮮花材與全港鮮花速遞，生日、情人節、紀念日送禮首選。`);
+      return { title, description: desc };
+    }
+    const title = isEn
+      ? `${category} | Hong Kong Florist | RoyalSpl Flower Delivery`
+      : `${category}｜香港花店鮮花速遞｜RoyalSpl Florist`;
+    const desc = isEn
+      ? `Shop ${category} bouquets at RoyalSpl, Hong Kong premium florist. Fresh flowers with fast delivery across HK.`
+      : `瀏覽 ${category} 花藝系列，香港花店 RoyalSpl Florist 新鮮花材與全港鮮花速遞。`;
+    return { title, description: desc };
+  }
+
+  if (tag) {
+    const zh = SLUG_TAG[tag] || tag;
+    const display = isEn ? (Object.values(TAG_SLUG).includes(tag) ? slugToText(tag) : zh) : zh;
+    const title = isEn
+      ? `${display} Flowers | Hong Kong Florist | RoyalSpl Delivery`
+      : `${display} 花束｜香港花店鮮花速遞｜RoyalSpl Florist`;
+    const desc = isEn
+      ? `Shop ${display} flowers at RoyalSpl, Hong Kong florist. Fresh, handcrafted bouquets delivered across HK.`
+      : `瀏覽 ${display} 花束系列，香港花店 RoyalSpl Florist 新鮮直送全港，生日、情人節、節日送禮首選。`;
+    return { title, description: desc };
+  }
+
+  return null;
+}
+
+// 把筛选页专属 SEO 写入静态 HTML 骨架
+export function applyFilterSeo(html, seo) {
+  if (!seo) return html;
+  if (seo.title) {
+    html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(seo.title)}</title>`);
+    html = setMeta(html, 'property', 'og:title', seo.title);
+    html = setMeta(html, 'name', 'twitter:title', seo.title);
+  }
+  if (seo.description) {
+    html = setMeta(html, 'name', 'description', seo.description);
+    html = setMeta(html, 'property', 'og:description', seo.description);
+    html = setMeta(html, 'name', 'twitter:description', seo.description);
+  }
+  return html;
+}
+
 export async function fetchActiveProducts(filters = {}) {
   const select = 'id,name_zh,name_en,price,sale_price,images,image_url,stock,is_preorder,tags,category_ids,categories,category_id,category,emoji,description,description_en,slug';
   const url = `${SUPABASE_URL}/rest/v1/products?is_active=eq.true&select=${select}&order=id.desc`;
