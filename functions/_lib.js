@@ -728,6 +728,19 @@ export async function findPublishedBlogBySlug(slug, excludeId) {
   return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
 }
 
+// 按 slug 找一篇在架且 id 不同的商品（下架/重复商品 301 合并目标）
+export async function findActiveProductBySlug(slug, excludeId) {
+  if (!slug) return null;
+  const select = 'id,slug,name_zh,name_en';
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/products?is_active=eq.true&slug=eq.${encodeURIComponent(slug)}&id=neq.${encodeURIComponent(excludeId)}&select=${select}&limit=1`,
+    { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } }
+  );
+  if (!res.ok) throw new Error(`findActiveProductBySlug ${res.status}`);
+  const arr = await res.json();
+  return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
+}
+
 function blogName(p, lang) { return lang === 'en' ? (p.title_en || p.title || '') : (p.title || p.title_en || ''); }
 
 function plainText(content) {

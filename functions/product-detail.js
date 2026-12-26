@@ -1,4 +1,4 @@
-import { esc, setMeta, applyHreflangSet, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy } from './_lib.js';
+import { esc, setMeta, applyHreflangSet, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy, findActiveProductBySlug } from './_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -81,6 +81,22 @@ export async function onRequest(context) {
           fetchDetailPolicy('zh'),
         ]);
         html = injectDetailBody(html, buildDetailBody(p, 'zh', { addons, recommend, policy }));
+      } else if (Array.isArray(products)) {
+        // 商品不存在或已下架：同 slug 在架替代则 301 合并，否则返回 404，避免 200 空壳 soft 404
+        const gone = products.length > 0 ? products[0] : null;
+        if (gone && gone.is_active === false && gone.slug) {
+          const dup = await findActiveProductBySlug(gone.slug, gone.id);
+          if (dup) {
+            return new Response(null, {
+              status: 301,
+              headers: { Location: `https://www.royalspl.shop/product-detail?id=${dup.id}`, 'cache-control': 'public, max-age=300' }
+            });
+          }
+        }
+        return new Response(html, {
+          status: 404,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
+        });
       }
     } catch (e) {
       console.log('product-detail SSR error:', e);

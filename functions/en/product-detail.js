@@ -1,4 +1,4 @@
-import { esc, setMeta, applyHreflangSet, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy } from '../_lib.js';
+import { esc, setMeta, applyHreflangSet, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy, findActiveProductBySlug } from '../_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -82,6 +82,22 @@ export async function onRequest(context) {
           fetchDetailPolicy('en'),
         ]);
         html = injectDetailBody(html, buildDetailBody(p, 'en', { addons, recommend, policy }));
+      } else if (Array.isArray(products)) {
+        // Product missing or inactive: 301 to an active same-slug replacement, otherwise 404 (avoid soft 404)
+        const gone = products.length > 0 ? products[0] : null;
+        if (gone && gone.is_active === false && gone.slug) {
+          const dup = await findActiveProductBySlug(gone.slug, gone.id);
+          if (dup) {
+            return new Response(null, {
+              status: 301,
+              headers: { Location: `https://www.royalspl.shop/en/product-detail?id=${dup.id}`, 'cache-control': 'public, max-age=300' }
+            });
+          }
+        }
+        return new Response(html, {
+          status: 404,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
+        });
       }
     } catch (e) {
       console.log('en/product-detail SSR error:', e);
