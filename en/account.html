@@ -207,7 +207,7 @@
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Member Center | RoyalSpl Florist Hong Kong",
-        "url": "https://www.royalspl.shop/en/account.html",
+        "url": "https://www.royalspl.shop/en/account",
         "inLanguage": "en",
         "isPartOf": { "@type": "WebSite", "name": "RoyalSpl Florist Hong Kong", "url": "https://www.royalspl.shop" }
     }
@@ -215,7 +215,7 @@
     <meta property="og:title" content="Member Center | RoyalSpl Florist Hong Kong">
     <meta property="og:description" content="RoyalSpl Florist MemberCenter，Manage your account information、ViewOrder History、Manage Favorites。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/account.html">
+    <meta property="og:url" content="https://www.royalspl.shop/account">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="en_HK">
@@ -248,12 +248,12 @@
 <body>
     <header class="header">
         <div class="header-container">
-            <a href="/en/index.html" class="logo">
+            <a href="/en/" class="logo">
                 <span class="logo-text">RoyalSpl Florist</span>
                 <span class="logo-subtext">HONG KONG</span>
             </a>
             <div class="header-actions">
-                <a href="/en/cart.html" class="cart-icon" aria-label="Shopping Cart">
+                <a href="/en/cart" class="cart-icon" aria-label="Shopping Cart">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
@@ -310,7 +310,7 @@
         <div id="dashboardSection" class="dashboard">
             <div class="dashboard-header">
                 <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px;">
-                    <a href="/en/index.html" class="back-btn" style="margin:0;width:36px;height:36px;font-size:18px;">←</a>
+                    <a href="/en/" class="back-btn" style="margin:0;width:36px;height:36px;font-size:18px;">←</a>
                     <h2 style="margin:0;">MemberCenter</h2>
                 </div>
                 <button class="btn-primary" style="width:auto;padding:10px 20px;" onclick="handleLogout()">Logout</button>
@@ -400,7 +400,7 @@
         async function handleOAuthLogin(provider) {
             const { data, error } = await supabaseClient.auth.signInWithOAuth({
                 provider: provider,
-                options: { redirectTo: window.location.origin + '/account.html' }
+                options: { redirectTo: window.location.origin + '/account' }
             });
             if (error) alert('Sign-in failed: ' + error.message);
         }
@@ -667,7 +667,7 @@
                 });
                 const data = await response.json();
                 if (data.url) { window.location.href = data.url; }
-                else { window.location.href = 'payment.html?order_id=' + orderId; }
+                else { window.location.href='/en/payment?order_id=' + orderId; }
             } catch (e) {
                 console.error('支付失败:', e);
                 alert('Payment failed, please try again later');

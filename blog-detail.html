@@ -160,7 +160,7 @@
     <meta property="og:title" content="花藝文章 | RoyalSpl Florist 香港花店">
     <meta property="og:description" content="閱讀 RoyalSpl Florist 花藝文章，深入了解花藝知識、送花禮儀和節日花禮推薦。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/blog-detail.html">
+    <meta property="og:url" content="https://www.royalspl.shop/blog-detail">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="zh_HK">
@@ -189,7 +189,7 @@
       },
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": "https://www.royalspl.shop/blog-detail.html"
+        "@id": "https://www.royalspl.shop/blog-detail"
       }
     }
     </script>
@@ -219,16 +219,16 @@
     <header class="header">
         <div class="header-container">
             <button class="menu-btn" id="menuBtn"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button>
-            <a href="index.html" class="logo">
+            <a href="/" class="logo">
                 <span class="logo-text">RoyalSpl Florist</span>
                 <span class="logo-subtext">HONG KONG</span>
             </a>
             <div class="header-actions">
                 <a href="/en/" onclick="event.preventDefault();localStorage.setItem('royalspl_lang_manual','en');location.href='/en/'+location.pathname.replace(/^\/+/,'')+location.search;" class="user-icon" aria-label="English" style="margin-right:10px;font-size:14px;font-weight:600;">EN</a>
-                <a href="account.html" class="user-icon" aria-label="會員中心">
+                <a href="/account" class="user-icon" aria-label="會員中心">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </a>
-                <a href="cart.html" class="cart-icon" aria-label="購物車">
+                <a href="/cart" class="cart-icon" aria-label="購物車">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
@@ -242,7 +242,7 @@
             <button class="nav-close-btn" id="navCloseBtn">✕</button>
         </div>
         <nav class="nav-drawer-content">
-            <div class="nav-item"><a href="index.html" class="nav-link"><span class="nav-zh">首頁</span><span class="nav-en">HOME</span></a></div>
+            <div class="nav-item"><a href="/" class="nav-link"><span class="nav-zh">首頁</span><span class="nav-en">HOME</span></a></div>
             <div class="nav-item"><a href="/products" class="nav-link"><span class="nav-zh">所有花藝</span><span class="nav-en">THE COLLECTION</span></a></div>
             <div class="nav-item" data-expandable>
                 <div class="nav-link" onclick="toggleNavSection(this)"><span class="nav-zh">節慶場合</span><span class="nav-en">OCCASIONS</span><span class="nav-plus">+</span></div>
@@ -259,7 +259,7 @@
                     <a href="/products?tag=畢業季" class="nav-sub-link">畢業季</a>
                     <a href="/products?tag=求婚" class="nav-sub-link">求婚</a>
                     <a href="/products?tag=聖誕節" class="nav-sub-link">聖誕節</a>
-                    <a href="categories.html" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
+                    <a href="/categories" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
                 </div>
             </div>
             <div class="nav-item" data-expandable>
@@ -275,16 +275,16 @@
                     <a href="/products?tag=蝴蝶蘭" class="nav-sub-link">蝴蝶蘭</a>
                     <a href="/products?tag=牡丹" class="nav-sub-link">牡丹</a>
                     <a href="/products?tag=百合" class="nav-sub-link">百合</a>
-                    <a href="categories.html" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
+                    <a href="/categories" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
                 </div>
             </div>
-            <div class="nav-item"><a href="blog.html" class="nav-link"><span class="nav-zh">部落格</span><span class="nav-en">BLOG</span></a></div>
+            <div class="nav-item"><a href="/blog" class="nav-link"><span class="nav-zh">部落格</span><span class="nav-en">BLOG</span></a></div>
         </nav>
     </div>
 
 
     <div class="container">
-        <a href="blog.html" class="back-btn">←</a>
+        <a href="/blog" class="back-btn">←</a>
         <nav class="breadcrumb-nav" id="breadcrumbNav" aria-label="Breadcrumb" style="font-size: 13px; color: #888; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-bottom: 16px;"></nav>
         <div id="articleContent"></div>
     </div>
@@ -299,7 +299,7 @@
             const id = params.get('id');
             const slug = params.get('slug');
             if (!id && !slug) {
-                window.location.href = 'blog.html';
+                window.location.href='/blog';
                 return;
             }
 
@@ -392,8 +392,8 @@
             try {
                 var bcNav = document.getElementById('breadcrumbNav');
                 if (bcNav) {
-                    bcNav.innerHTML = '<a href="index.html" style="color:#888;text-decoration:none;">首頁</a><span style="color:#ccc;">›</span>' +
-                        '<a href="blog.html" style="color:#888;text-decoration:none;">花藝Blog</a>' +
+                    bcNav.innerHTML = '<a href="/" style="color:#888;text-decoration:none;">首頁</a><span style="color:#ccc;">›</span>' +
+                        '<a href="/blog" style="color:#888;text-decoration:none;">花藝Blog</a>' +
                         '<span style="color:#ccc;">›</span><span style="color:#383431;font-weight:500;">' + (post.title || '') + '</span>';
                 }
             } catch (e) { console.error('麵包屑生成失敗:', e); }

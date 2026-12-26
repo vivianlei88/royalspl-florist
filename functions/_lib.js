@@ -573,7 +573,7 @@ function buildDeliveryFoldout(zones, lang) {
       + '<p style="margin:10px 0 6px;font-size:14px;line-height:1.8;background:#f7f1e8;border:1px solid #e5dccb;border-radius:6px;padding:10px 12px;"><b>全球免運</b>：全球配送訂單買滿 <b>US$1,000（HK$7,800）</b>即免運費，適用於所有地區。</p>'
       + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">國際快遞預計 <b>7–14 個工作天</b>送達（實際以目的地海關及物流為準）。</p>'
       + '<p style="margin:0;font-size:14px;line-height:1.8;">全球訂單僅支援 <b>信用卡／Apple Pay／Google Pay</b> 付款，不設現金或 FPS。結賬時選擇國家／地區即自動計算運費。</p>'
-      + '<p style="margin:10px 0 0;"><a href="delivery.html" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">詳見完整配送規則 →</a></p>'
+      + '<p style="margin:10px 0 0;"><a href="/delivery" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">詳見完整配送規則 →</a></p>'
     : '<h4 style="margin:4px 0 6px;font-size:14px;">Hong Kong Local Delivery</h4>'
       + '<ul style="margin:0 0 12px 18px;font-size:14px;line-height:1.9;">'
       + '<li>Delivery hours: every day 10:00–18:00, courier delivery</li>'
@@ -591,7 +591,7 @@ function buildDeliveryFoldout(zones, lang) {
       + '<p style="margin:10px 0 6px;font-size:14px;line-height:1.8;background:#f7f1e8;border:1px solid #e5dccb;border-radius:6px;padding:10px 12px;"><b>Free Worldwide Shipping</b>: Free shipping on global orders over <b>US$1,000 (HK$7,800)</b>, applicable to all regions.</p>'
       + '<p style="margin:0 0 6px;font-size:14px;line-height:1.8;">International courier: estimated <b>7–14 business days</b> (subject to destination customs &amp; logistics).</p>'
       + '<p style="margin:0;font-size:14px;line-height:1.8;">International orders support <b>Credit Card / Apple Pay / Google Pay</b> only. Select your country at checkout for the fee.</p>'
-      + '<p style="margin:10px 0 0;"><a href="/en/delivery.html" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">View full delivery policy →</a></p>';
+      + '<p style="margin:10px 0 0;"><a href="/en/delivery" style="color:#1A1A1A;text-decoration:underline;font-weight:600;">View full delivery policy →</a></p>';
   return body;
 }
 
@@ -968,7 +968,7 @@ export function buildNavPillsHtml(tags, lang) {
     html += extra.map(pill).join('');
     html += '</div>';
   }
-  const more = lang === 'en' ? '/en/categories.html' : 'categories.html';
+  const more = lang === 'en' ? '/en/categories' : '/categories';
   const moreTxt = lang === 'en' ? 'More' : '更多';
   html += `<a href="${more}" class="nav-more-link">${moreTxt}<span class="nav-more-arrow">→</span></a>`;
   return html;

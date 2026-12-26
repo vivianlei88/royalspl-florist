@@ -190,7 +190,7 @@
     <meta property="og:title" content="訂單詳情 | RoyalSpl Florist 香港花店">
     <meta property="og:description" content="查看您的 RoyalSpl Florist 訂單詳情，包括商品、配送信息和付款狀態。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/order-detail.html">
+    <meta property="og:url" content="https://www.royalspl.shop/order-detail">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="zh_HK">
@@ -225,11 +225,11 @@
     <div class="container">
         <div id="shopHeader" class="shop-header"></div>
         <div style="display:flex;align-items:center;gap:15px;margin-bottom:25px;">
-            <a href="account.html" class="back-btn" style="margin:0;">←</a>
+            <a href="/account" class="back-btn" style="margin:0;">←</a>
             <h1 style="margin:0;font-size:20px;">訂單詳情</h1>
         </div>
         <div id="orderDetail"></div>
-        <p style="text-align:center;margin-top:20px;"><a href="account.html" class="back-link">返回會員中心</a></p>
+        <p style="text-align:center;margin-top:20px;"><a href="/account" class="back-link">返回會員中心</a></p>
     </div>
 
     <script>
@@ -261,9 +261,9 @@
         async function loadOrderDetail() {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('id');
-            if (!orderId) { window.location.href = 'account.html'; return; }
+            if (!orderId) { window.location.href='/account'; return; }
             const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) { window.location.href = 'account.html'; return; }
+            if (!user) { window.location.href='/account'; return; }
             const { data: order, error } = await supabaseClient.from('orders').select('*').eq('id', orderId).single();
             if (error || !order) { document.getElementById('orderDetail').innerHTML = '<p style="text-align:center;">訂單不存在</p>'; return; }
             if (order.customer_email !== user.email) {

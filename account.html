@@ -207,7 +207,7 @@
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "會員中心 | RoyalSpl Florist 香港花店",
-        "url": "https://www.royalspl.shop/account.html",
+        "url": "https://www.royalspl.shop/account",
         "inLanguage": "zh-HK",
         "isPartOf": { "@type": "WebSite", "name": "RoyalSpl Florist Hong Kong", "url": "https://www.royalspl.shop" }
     }
@@ -215,7 +215,7 @@
     <meta property="og:title" content="會員中心 | RoyalSpl Florist 香港花店">
     <meta property="og:description" content="RoyalSpl Florist 會員中心，管理您的賬戶信息、查看訂單歷史、管理收藏。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/account.html">
+    <meta property="og:url" content="https://www.royalspl.shop/account">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="zh_HK">
@@ -248,12 +248,12 @@
 <body>
     <header class="header">
         <div class="header-container">
-            <a href="index.html" class="logo">
+            <a href="/" class="logo">
                 <span class="logo-text">RoyalSpl Florist</span>
                 <span class="logo-subtext">HONG KONG</span>
             </a>
             <div class="header-actions">
-                <a href="cart.html" class="cart-icon" aria-label="購物車">
+                <a href="/cart" class="cart-icon" aria-label="購物車">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
@@ -310,7 +310,7 @@
         <div id="dashboardSection" class="dashboard">
             <div class="dashboard-header">
                 <div style="display:flex;align-items:center;gap:15px;margin-bottom:20px;">
-                    <a href="index.html" class="back-btn" style="margin:0;width:36px;height:36px;font-size:18px;">←</a>
+                    <a href="/" class="back-btn" style="margin:0;width:36px;height:36px;font-size:18px;">←</a>
                     <h2 style="margin:0;">會員中心</h2>
                 </div>
                 <button class="btn-primary" style="width:auto;padding:10px 20px;" onclick="handleLogout()">登出</button>
@@ -400,7 +400,7 @@
         async function handleOAuthLogin(provider) {
             const { data, error } = await supabaseClient.auth.signInWithOAuth({
                 provider: provider,
-                options: { redirectTo: window.location.origin + '/account.html' }
+                options: { redirectTo: window.location.origin + '/account' }
             });
             if (error) alert('第三方登入失敗：' + error.message);
         }

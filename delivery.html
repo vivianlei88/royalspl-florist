@@ -51,16 +51,16 @@
     <header class="header">
         <div class="header-container">
             <button class="menu-btn" id="menuBtn"><span class="menu-line"></span><span class="menu-line"></span><span class="menu-line"></span></button>
-            <a href="index.html" class="logo">
+            <a href="/" class="logo">
                 <span class="logo-text">RoyalSpl Florist</span>
                 <span class="logo-subtext">HONG KONG</span>
             </a>
             <div class="header-actions">
-                <a href="/en/delivery.html" onclick="event.preventDefault();localStorage.setItem('royalspl_lang_manual','en');location.href='/en/'+location.pathname.replace(/^\/+/,'')+location.search;" class="user-icon" aria-label="English" style="margin-right:10px;font-size:14px;font-weight:600;">EN</a>
-                <a href="account.html" class="user-icon" aria-label="會員中心">
+                <a href="/en/delivery" onclick="event.preventDefault();localStorage.setItem('royalspl_lang_manual','en');location.href='/en/'+location.pathname.replace(/^\/+/,'')+location.search;" class="user-icon" aria-label="English" style="margin-right:10px;font-size:14px;font-weight:600;">EN</a>
+                <a href="/account" class="user-icon" aria-label="會員中心">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </a>
-                <a href="cart.html" class="cart-icon" aria-label="購物車">
+                <a href="/cart" class="cart-icon" aria-label="購物車">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                     <span class="cart-badge" id="cartBadge">0</span>
                 </a>
@@ -74,7 +74,7 @@
             <button class="nav-close-btn" id="navCloseBtn">✕</button>
         </div>
         <nav class="nav-drawer-content">
-            <div class="nav-item"><a href="index.html" class="nav-link"><span class="nav-zh">首頁</span><span class="nav-en">HOME</span></a></div>
+            <div class="nav-item"><a href="/" class="nav-link"><span class="nav-zh">首頁</span><span class="nav-en">HOME</span></a></div>
             <div class="nav-item"><a href="/products" class="nav-link"><span class="nav-zh">所有花藝</span><span class="nav-en">THE COLLECTION</span></a></div>
             <div class="nav-item" data-expandable>
                 <div class="nav-link" onclick="toggleNavSection(this)"><span class="nav-zh">節慶場合</span><span class="nav-en">OCCASIONS</span><span class="nav-plus">+</span></div>
@@ -91,7 +91,7 @@
                     <a href="/products?tag=畢業季" class="nav-sub-link">畢業季</a>
                     <a href="/products?tag=求婚" class="nav-sub-link">求婚</a>
                     <a href="/products?tag=聖誕節" class="nav-sub-link">聖誕節</a>
-                    <a href="categories.html" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
+                    <a href="/categories" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
                 </div>
             </div>
             <div class="nav-item" data-expandable>
@@ -107,16 +107,16 @@
                     <a href="/products?tag=蝴蝶蘭" class="nav-sub-link">蝴蝶蘭</a>
                     <a href="/products?tag=牡丹" class="nav-sub-link">牡丹</a>
                     <a href="/products?tag=百合" class="nav-sub-link">百合</a>
-                    <a href="categories.html" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
+                    <a href="/categories" class="nav-more-link">更多<span class="nav-more-arrow">→</span></a>
                 </div>
             </div>
-            <div class="nav-item"><a href="blog.html" class="nav-link"><span class="nav-zh">部落格</span><span class="nav-en">BLOG</span></a></div>
+            <div class="nav-item"><a href="/blog" class="nav-link"><span class="nav-zh">部落格</span><span class="nav-en">BLOG</span></a></div>
         </nav>
     </div>
 
 
     <div class="container">
-        <a href="index.html" class="back-btn">←</a>
+        <a href="/" class="back-btn">←</a>
         <h1 style="text-align:center;margin-bottom:6px;">配送規則</h1>
         <p style="text-align:center;color:#8a7355;font-size:14px;margin:0 0 24px;">香港本地鮮花速遞・全球乾花永生花寄送</p>
 
@@ -174,7 +174,7 @@
                 <li>預訂商品請於送貨日期前 1 天訂購，以確保花材品質</li>
                 <li>更改訂單內容或配送日期，請於預訂送貨日期前 48 小時通知</li>
                 <li>如須指定時間配送，本店保留收取指定時間配送費的權利</li>
-                <li>有關退貨／換貨政策，請參閱 <a href="faq.html" class="dlv-link">常見問題</a></li>
+                <li>有關退貨／換貨政策，請參閱 <a href="/faq" class="dlv-link">常見問題</a></li>
             </ul>
         </div>
     </div>

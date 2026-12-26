@@ -43,8 +43,8 @@ export async function onRequestPost(context) {
     const baseUrl = 'https://' + requestHost;
     const formData = new URLSearchParams();
     formData.append('mode', 'payment');
-    formData.append('success_url', baseUrl + '/order-success.html');
-    formData.append('cancel_url', baseUrl + '/checkout.html');
+    formData.append('success_url', baseUrl + '/order-success');
+    formData.append('cancel_url', baseUrl + '/checkout');
     formData.append('line_items[0][price_data][currency]', chargeCurrency);
     formData.append('line_items[0][price_data][product_data][name]', 'RoyalSpl Florist 花禮訂單');
     formData.append('line_items[0][price_data][unit_amount]', Math.round(totalAmount * 100));

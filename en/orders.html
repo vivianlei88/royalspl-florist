@@ -178,7 +178,7 @@
     <meta property="og:title" content="My Orders | RoyalSpl Florist Hong Kong">
     <meta property="og:description" content="View your RoyalSpl Florist Order HistoryandOrder Status。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/orders.html">
+    <meta property="og:url" content="https://www.royalspl.shop/orders">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="en_HK">
@@ -210,11 +210,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
-    <a href="/en/account.html" class="back-btn">←</a>
+    <a href="/en/account" class="back-btn">←</a>
     <div class="container">
         <h1 style="text-align:center;margin-bottom:25px;">All Orders</h1>
         <div id="ordersList"></div>
-        <p style="text-align:center;margin-top:20px;"><a href="/en/account.html" class="back-link">BackMember Center</a></p>
+        <p style="text-align:center;margin-top:20px;"><a href="/en/account" class="back-link">BackMember Center</a></p>
     </div>
 
     <script>
@@ -239,7 +239,7 @@
 
         async function loadOrders() {
             const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) { window.location.href = 'account.html'; return; }
+            if (!user) { window.location.href='/en/account'; return; }
             const { data: orders, error } = await supabaseClient.from('orders').select('*').eq('customer_email', user.email).order('created_at', { ascending: false });
             if (error) { document.getElementById('ordersList').innerHTML = '<p style="text-align:center;">Failed to load orders</p>'; return; }
             renderOrders(orders || []);
@@ -343,7 +343,7 @@
                     window.location.href = data.url;
                 } else {
                     // Stripe 不可用时回退到本地Pay页
-                    window.location.href = 'payment.html?order_id=' + orderId;
+                    window.location.href='/en/payment?order_id=' + orderId;
                 }
             } catch (e) {
                 console.error('Pay失败:', e);

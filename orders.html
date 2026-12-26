@@ -178,7 +178,7 @@
     <meta property="og:title" content="我的訂單 | RoyalSpl Florist 香港花店">
     <meta property="og:description" content="查看您的 RoyalSpl Florist 訂單歷史和訂單狀態。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/orders.html">
+    <meta property="og:url" content="https://www.royalspl.shop/orders">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="zh_HK">
@@ -210,11 +210,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 </head>
 <body>
-    <a href="account.html" class="back-btn">←</a>
+    <a href="/account" class="back-btn">←</a>
     <div class="container">
         <h1 style="text-align:center;margin-bottom:25px;">所有訂單</h1>
         <div id="ordersList"></div>
-        <p style="text-align:center;margin-top:20px;"><a href="account.html" class="back-link">返回會員中心</a></p>
+        <p style="text-align:center;margin-top:20px;"><a href="/account" class="back-link">返回會員中心</a></p>
     </div>
 
     <script>
@@ -239,7 +239,7 @@
 
         async function loadOrders() {
             const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) { window.location.href = 'account.html'; return; }
+            if (!user) { window.location.href='/account'; return; }
             const { data: orders, error } = await supabaseClient.from('orders').select('*').eq('customer_email', user.email).order('created_at', { ascending: false });
             if (error) { document.getElementById('ordersList').innerHTML = '<p style="text-align:center;">載入失敗</p>'; return; }
             renderOrders(orders || []);

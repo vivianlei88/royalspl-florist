@@ -190,7 +190,7 @@
     <meta property="og:title" content="Order Details | RoyalSpl Florist Hong Kong">
     <meta property="og:description" content="View your RoyalSpl Florist Order Details，IncludingProducts、Delivery InformationandPaymentStatus。">
     <meta property="og:image" content="https://www.royalspl.shop/assets/og-share.jpg">
-    <meta property="og:url" content="https://www.royalspl.shop/order-detail.html">
+    <meta property="og:url" content="https://www.royalspl.shop/order-detail">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RoyalSpl Florist Hong Kong">
     <meta property="og:locale" content="en_HK">
@@ -225,11 +225,11 @@
     <div class="container">
         <div id="shopHeader" class="shop-header"></div>
         <div style="display:flex;align-items:center;gap:15px;margin-bottom:25px;">
-            <a href="/en/account.html" class="back-btn" style="margin:0;">←</a>
+            <a href="/en/account" class="back-btn" style="margin:0;">←</a>
             <h1 style="margin:0;font-size:20px;">Order Details</h1>
         </div>
         <div id="orderDetail"></div>
-        <p style="text-align:center;margin-top:20px;"><a href="/en/account.html" class="back-link">BackMember Center</a></p>
+        <p style="text-align:center;margin-top:20px;"><a href="/en/account" class="back-link">BackMember Center</a></p>
     </div>
 
     <script>
@@ -261,9 +261,9 @@
         async function loadOrderDetail() {
             const urlParams = new URLSearchParams(window.location.search);
             const orderId = urlParams.get('id');
-            if (!orderId) { window.location.href = 'account.html'; return; }
+            if (!orderId) { window.location.href='/en/account'; return; }
             const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) { window.location.href = 'account.html'; return; }
+            if (!user) { window.location.href='/en/account'; return; }
             const { data: order, error } = await supabaseClient.from('orders').select('*').eq('id', orderId).single();
             if (error || !order) { document.getElementById('orderDetail').innerHTML = '<p style="text-align:center;">Order not found</p>'; return; }
             if (order.customer_email !== user.email) {
@@ -450,7 +450,7 @@
                 if (data.url) {
                     window.location.href = data.url;
                 } else {
-                    window.location.href = 'payment.html?order_id=' + orderId;
+                    window.location.href='/en/payment?order_id=' + orderId;
                 }
             } catch (e) {
                 console.error('Pay失败:', e);
