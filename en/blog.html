@@ -320,13 +320,13 @@
             }
             const { data, error } = await supabaseClient
                 .from('blog_posts')
-                .select('id, title, title_en, content, image_url, created_at')
+                .select('id, title, title_en, content, content_en, excerpt, image_url, created_at')
                 .eq('is_published', true)
                 .order('created_at', { ascending: false })
                 .range(totalLoaded, totalLoaded + PAGE_SIZE - 1);
 
             if (error) {
-                console.error('載入文章Failed:', error);
+                console.error('Failed to load blog posts:', error);
                 return;
             }
             if (!data || data.length === 0) {
@@ -343,33 +343,40 @@
         function renderPosts(posts) {
             const container = document.getElementById('postsList');
             posts.forEach(post => {
-                const summary = extractSummary(post.content);
+                // English site: prefer title_en/content_en, mirroring the SSR card builder
+                const name = post.title_en || post.title || '';
+                const summary = extractSummary(post.content_en || post.content || post.excerpt);
+                const date = (post.created_at || '').slice(0, 10);
                 const card = document.createElement('div');
                 card.className = 'post-card';
                 card.innerHTML = `
-                    ${post.image_url ? `<img src="${post.image_url}" class="post-cover" alt="${post.title_en || post.title} - RoyalSpl Florist 香港花店">` : ''}
+                    ${post.image_url ? `<img src="${post.image_url}" class="post-cover" alt="${name} - RoyalSpl Florist Hong Kong">` : ''}
                     <div class="post-body">
-                        <h2 class="post-title"><a href="blog-detail?id=${post.id}">${post.title_en || post.title}</a></h2>
+                        <h2 class="post-title"><a href="blog-detail?id=${post.id}">${name}</a></h2>
                         <p class="post-summary">${summary}</p>
-                        <p class="post-date">${new Date(post.created_at).toLocaleDateString('zh-HK')}</p>
+                        ${date ? `<p class="post-date">${date}</p>` : ''}
                     </div>
                 `;
                 container.appendChild(card);
             });
         }
 
+        // Extract plain-text summary from blog JSON blocks (or plain HTML/text), matching SSR plainText()
         function extractSummary(jsonContent) {
+            if (!jsonContent) return '';
+            let text = '';
             try {
                 const blocks = JSON.parse(jsonContent);
-                const paragraph = blocks.find(b => b.type === 'paragraph');
-                if (paragraph && paragraph.content.text) {
-                    const text = paragraph.content.text.replace(/<[^>]+>/g, '');
-                    return text.length > 100 ? text.slice(0, 100) + '…' : text;
+                if (Array.isArray(blocks)) {
+                    text = blocks.map(b => (b && b.content && b.content.text) ? b.content.text : '').join(' ');
+                } else {
+                    text = String(jsonContent);
                 }
-                return '';
             } catch {
-                return '';
+                text = String(jsonContent);
             }
+            text = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+            return text.length > 100 ? text.slice(0, 100) + '…' : text;
         }
 
         function loadMore() {
