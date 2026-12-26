@@ -21,7 +21,7 @@ export async function onRequest(context) {
     }
     const settings = await fetchHomepageSettings();
     html = injectHomeAbout(html, settings, 'en');
-    html = injectHeroSlides(html, settings);
+    html = injectHeroSlides(html, settings, 'en');
     html = injectHeroText(html, settings, 'en');
     html = applySeoOverride(html, await fetchSeoOverride('en/index.html'));
   } catch (e) {

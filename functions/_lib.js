@@ -297,6 +297,36 @@ export function buildCatCardEn(cat) {
   return h;
 }
 
+// 规范化站内链接：去掉 .html 后缀、相对路径补前导 /；英文站给中文根路径加 /en 前缀；外部链接原样保留
+export function normalizeSiteLink(link, lang = 'zh') {
+  if (!link || typeof link !== 'string') return link;
+  const raw = link.trim();
+  if (!raw) return raw;
+  if (/^(mailto:|tel:|#)/i.test(raw)) return raw;
+  let path, query = '', hash = '';
+  if (/^(https?:)?\/\//i.test(raw)) {
+    let u;
+    try { u = new URL(raw, 'https://www.royalspl.shop'); } catch { return raw; }
+    if (u.hostname !== 'www.royalspl.shop' && u.hostname !== 'royalspl.shop') return raw;
+    path = u.pathname; query = u.search; hash = u.hash;
+  } else {
+    let rest = raw;
+    const hi = rest.indexOf('#');
+    if (hi >= 0) { hash = rest.slice(hi); rest = rest.slice(0, hi); }
+    const qi = rest.indexOf('?');
+    if (qi >= 0) { query = rest.slice(qi); rest = rest.slice(0, qi); }
+    path = rest;
+  }
+  path = path.replace(/\.html$/i, '');
+  if (!path.startsWith('/')) path = '/' + path;
+  if (lang === 'en' && path !== '/en' && !path.startsWith('/en/')) {
+    if (/^\/(products|product-detail|blog|blog-detail|categories|about|contact|faq|delivery|privacy|cart|checkout|login|account|orders|order-detail|order-success|payment|buynow|search|)$/i.test(path)) {
+      path = '/en' + path;
+    }
+  }
+  return path + query + hash;
+}
+
 // ---- 首页：臻選系列卡片 ----
 export async function fetchCollectionCards() {
   const url = `${SUPABASE_URL}/rest/v1/collection_cards?is_active=eq.true&select=id,title_zh,title_en,image_url,link_url,sort_order&order=sort_order.asc`;
@@ -310,7 +340,7 @@ export function buildCollectionCardZh(card, idx) {
   const imgHtml = img
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_zh || card.title_en || '花藝系列')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
-  const link = card.link_url || `/products?category=${encodeURIComponent(card.title_zh || '')}`;
+  const link = normalizeSiteLink(card.link_url || `/products?category=${encodeURIComponent(card.title_zh || '')}`, 'zh');
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_zh || '')}</h3>`;
@@ -323,7 +353,7 @@ export function buildCollectionCardEn(card, idx) {
   const imgHtml = img
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_en || card.title_zh || 'Collection')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
-  const link = card.link_url || `/en/products?category=${encodeURIComponent(card.title_en || '')}`;
+  const link = normalizeSiteLink(card.link_url || `/en/products?category=${encodeURIComponent(card.title_en || '')}`, 'en');
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_en || card.title_zh || '')}</h3>`;
@@ -968,16 +998,17 @@ function parseHeroItems(settings) {
   return items;
 }
 
-export function injectHeroSlides(html, settings) {
+export function injectHeroSlides(html, settings, lang = 'zh') {
   if (!settings) return html;
   const items = parseHeroItems(settings);
   if (!items.length) return html;
   const slides = items.map((o, i) => {
     const active = i === 0 ? ' active' : '';
+    const link = normalizeSiteLink(o.link || '', lang);
     const cta = o.text
-      ? `<a class="hero-slide-cta"${o.link ? ` href="${esc(o.link)}"` : ''}>${esc(o.text)}</a>`
+      ? `<a class="hero-slide-cta"${link ? ` href="${esc(link)}"` : ''}>${esc(o.text)}</a>`
       : '';
-    return `<div class="hero-slide${active}"${o.link ? ` data-link="${esc(o.link)}"` : ''} style="background-image:url('${esc(o.url)}')">${cta}</div>`;
+    return `<div class="hero-slide${active}"${link ? ` data-link="${esc(link)}"` : ''} style="background-image:url('${esc(o.url)}')">${cta}</div>`;
   }).join('');
   const dots = items.map((_, i) => `<div class="hero-dot${i === 0 ? ' active' : ''}"></div>`).join('');
   html = injectContainer(html, 'heroSlides', slides);
