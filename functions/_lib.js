@@ -704,6 +704,30 @@ export async function fetchBlogPost(id) {
   return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
 }
 
+// 不限发布状态查询单篇（用于判断文章是已下架还是从未存在）
+export async function fetchBlogPostAnyStatus(id) {
+  const select = 'id,title,title_en,content,content_en,image_url,created_at,updated_at,excerpt,category,slug,is_published';
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/blog_posts?id=eq.${encodeURIComponent(id)}&select=${select}`, {
+    headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` }
+  });
+  if (!res.ok) throw new Error(`fetchBlogPostAnyStatus ${res.status}`);
+  const arr = await res.json();
+  return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
+}
+
+// 按 slug 找一篇在架且 id 不同的文章（重复发文 301 合并目标）
+export async function findPublishedBlogBySlug(slug, excludeId) {
+  if (!slug) return null;
+  const select = 'id,slug,title,title_en';
+  const res = await fetch(
+    `${SUPABASE_URL}/rest/v1/blog_posts?is_published=eq.true&slug=eq.${encodeURIComponent(slug)}&id=neq.${encodeURIComponent(excludeId)}&select=${select}&limit=1`,
+    { headers: { apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` } }
+  );
+  if (!res.ok) throw new Error(`findPublishedBlogBySlug ${res.status}`);
+  const arr = await res.json();
+  return Array.isArray(arr) && arr.length > 0 ? arr[0] : null;
+}
+
 function blogName(p, lang) { return lang === 'en' ? (p.title_en || p.title || '') : (p.title || p.title_en || ''); }
 
 function plainText(content) {

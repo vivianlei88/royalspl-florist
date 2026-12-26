@@ -1,4 +1,4 @@
-import { fetchBlogPost, buildArticleBody, fetchActiveProducts, injectContainer, productImage, esc, injectBlogHead } from '../_lib.js';
+import { fetchBlogPost, fetchBlogPostAnyStatus, findPublishedBlogBySlug, buildArticleBody, fetchActiveProducts, injectContainer, productImage, esc, injectBlogHead } from '../_lib.js';
 
 function relatedHtml(products, lang) {
   if (!products || products.length === 0) return '';
@@ -35,6 +35,22 @@ export async function onRequest(context) {
         const related = await fetchActiveProducts({});
         const bodyHtml = buildArticleBody(post, 'en') + relatedHtml(related.slice(0, 4), 'en');
         html = injectContainer(html, 'articleContent', bodyHtml);
+      } else {
+        // Unpublished or missing: 301 duplicate to the live article with the same slug, otherwise 404 (avoid soft 404)
+        const gone = await fetchBlogPostAnyStatus(id);
+        if (gone && gone.is_published === false && gone.slug) {
+          const dup = await findPublishedBlogBySlug(gone.slug, gone.id);
+          if (dup) {
+            return new Response(null, {
+              status: 301,
+              headers: { Location: `https://www.royalspl.shop/en/blog-detail?id=${dup.id}`, 'cache-control': 'public, max-age=300' }
+            });
+          }
+        }
+        return new Response(html, {
+          status: 404,
+          headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }
+        });
       }
     }
   } catch (e) {
