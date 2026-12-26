@@ -1,4 +1,4 @@
-import { esc, setMeta, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy } from '../_lib.js';
+import { esc, setMeta, applyHreflangSet, buildDetailBody, injectDetailBody, fetchAddonProducts, fetchRecommendProducts, fetchDetailPolicy } from '../_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -45,6 +45,11 @@ export async function onRequest(context) {
         // 2) meta / og / twitter / canonical
         html = setMeta(html, 'name', 'description', descEn);
         html = html.replace(/(<link rel="canonical"[^>]*href=")[^"]*(")/, (m, p1, p2) => `${p1}${pageUrl}${p2}`);
+        html = applyHreflangSet(html, {
+          zh: `https://www.royalspl.shop/product-detail?id=${productId}`,
+          en: `https://www.royalspl.shop/en/product-detail?id=${productId}`,
+          xDefault: `https://www.royalspl.shop/product-detail?id=${productId}`
+        });
         html = setMeta(html, 'property', 'og:title', titleEn);
         html = setMeta(html, 'property', 'og:description', descEn);
         html = setMeta(html, 'property', 'og:image', image);

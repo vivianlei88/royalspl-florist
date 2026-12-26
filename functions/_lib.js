@@ -27,6 +27,48 @@ export function setCanonical(html, url) {
   return html.replace(/<\/head>/i, `    <link rel="canonical" href="${url}">\n</head>`);
 }
 
+// 替换指定 hreflang 的 alternate 标签 href；模板缺少该标签时在 </head> 前补一个
+export function setHreflang(html, hreflang, href) {
+  const tagRe = /<link\b[^>]*>/gi;
+  let found = false;
+  html = html.replace(tagRe, (tag) => {
+    if (!/\brel=["']alternate["']/i.test(tag)) return tag;
+    if (!new RegExp(`\\bhreflang=["']${hreflang}["']`, 'i').test(tag)) return tag;
+    found = true;
+    if (/\bhref=/i.test(tag)) {
+      return tag.replace(/\bhref=["'][^"']*["']/i, `href="${href}"`);
+    }
+    return tag.replace(/\s*\/?>$/, ` href="${href}">`);
+  });
+  if (!found) {
+    const link = `    <link rel="alternate" hreflang="${hreflang}" href="${href}">\n`;
+    html = html.replace(/<\/head>/i, `${link}</head>`);
+  }
+  return html;
+}
+
+// 删除指定 hreflang 的 alternate 标签（例如博客尚无英文版时移除 en）
+export function removeHreflang(html, hreflang) {
+  const tagRe = /<link\b[^>]*>/gi;
+  return html.replace(tagRe, (tag) => {
+    if (!/\brel=["']alternate["']/i.test(tag)) return tag;
+    if (!new RegExp(`\\bhreflang=["']${hreflang}["']`, 'i').test(tag)) return tag;
+    return '';
+  });
+}
+
+// 统一输出 zh-HK / en / x-default 三组交替链接；hasEn=false 时移除 en
+export function applyHreflangSet(html, { zh, en, xDefault, hasEn = true }) {
+  html = setHreflang(html, 'zh-HK', zh);
+  html = setHreflang(html, 'x-default', xDefault || zh);
+  if (hasEn && en) {
+    html = setHreflang(html, 'en', en);
+  } else {
+    html = removeHreflang(html, 'en');
+  }
+  return html;
+}
+
 // 读取后台 seo_overrides（表内键形如 index.html / en/contact.html）
 export async function fetchSeoOverride(pageKey) {
   try {
@@ -232,7 +274,7 @@ export function buildCatCardZh(cat) {
   const imgHtml = img
     ? `<div class="category-card-img-wrap"><img src="${esc(img)}" alt="${esc(cat.name_zh)}" loading="lazy"></div>`
     : `<div class="category-card-img-wrap" style="display:flex;align-items:center;justify-content:center;"></div>`;
-  const href = `products.html?category=${encodeURIComponent(cat.name_zh)}`;
+  const href = `/products?category=${cat.id}`;
   let h = `<a href="${href}" class="category-card">${imgHtml}<div class="category-card-text">`;
   if (cat.name_en) h += `<p class="category-card-en">${esc(cat.name_en)}</p>`;
   h += `<h3 class="category-card-zh">${esc(cat.name_zh)}</h3>`;
@@ -246,7 +288,7 @@ export function buildCatCardEn(cat) {
   const imgHtml = img
     ? `<div class="category-card-img-wrap"><img src="${esc(img)}" alt="${esc(cat.name_en || cat.name_zh)}" loading="lazy"></div>`
     : `<div class="category-card-img-wrap" style="display:flex;align-items:center;justify-content:center;"></div>`;
-  const href = `products.html?category=${cat.id}`;
+  const href = `/en/products?category=${cat.id}`;
   let h = `<a href="${href}" class="category-card">${imgHtml}<div class="category-card-text">`;
   if (cat.name_en) h += `<p class="category-card-en">${esc(cat.name_en)}</p>`;
   h += `<h3 class="category-card-zh">${esc(cat.name_en || cat.name_zh)}</h3>`;
@@ -268,7 +310,7 @@ export function buildCollectionCardZh(card, idx) {
   const imgHtml = img
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_zh || card.title_en || '花藝系列')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
-  const link = card.link_url || `products.html?category=${encodeURIComponent(card.title_zh || '')}`;
+  const link = card.link_url || `/products?category=${encodeURIComponent(card.title_zh || '')}`;
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_zh || '')}</h3>`;
@@ -281,7 +323,7 @@ export function buildCollectionCardEn(card, idx) {
   const imgHtml = img
     ? `<div class="collection-card-img-wrap"><img src="${esc(img)}" alt="${esc(card.title_en || card.title_zh || 'Collection')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>`
     : `<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>`;
-  const link = card.link_url || `products.html?category=${encodeURIComponent(card.title_en || '')}`;
+  const link = card.link_url || `/en/products?category=${encodeURIComponent(card.title_en || '')}`;
   let h = `<a href="${esc(link)}" class="collection-card collection-card-${idx + 1}">${imgHtml}<div class="collection-card-text">`;
   if (card.title_en) h += `<p class="en">${esc(card.title_en)}</p>`;
   h += `<h3 class="zh">${esc(card.title_en || card.title_zh || '')}</h3>`;
@@ -691,6 +733,16 @@ export function injectBlogHead(html, post, lang, pageUrl) {
   html = setMeta(html, 'property', 'og:image', image);
   html = setMeta(html, 'property', 'og:url', pageUrl);
   html = setCanonical(html, pageUrl);
+  const blogId = post.id || (pageUrl.match(/[?&]id=([^&]+)/) || [])[1];
+  if (blogId) {
+    const zhBlog = `https://www.royalspl.shop/blog-detail?id=${blogId}`;
+    const enBlog = `https://www.royalspl.shop/en/blog-detail?id=${blogId}`;
+    // 仅当文章有英文标题时才声明 en 交替，避免指向不存在的英文版
+    html = applyHreflangSet(html, {
+      zh: zhBlog, en: enBlog, xDefault: zhBlog,
+      hasEn: !!(post.title_en || '').trim()
+    });
+  }
   html = setMeta(html, 'name', 'twitter:title', title);
   html = setMeta(html, 'name', 'twitter:description', desc);
   html = setMeta(html, 'name', 'twitter:image', image);
@@ -866,9 +918,9 @@ export async function fetchNavTags() {
 function tagLink(zh, lang) {
   if (lang === 'en') {
     const slug = TAG_SLUG[zh] || encodeURIComponent(zh);
-    return `/en/products.html?tag=${slug}`;
+    return `/en/products?tag=${slug}`;
   }
-  return `products.html?tag=${encodeURIComponent(zh)}`;
+  return `/products?tag=${encodeURIComponent(zh)}`;
 }
 
 function tagLabel(zh, lang) {

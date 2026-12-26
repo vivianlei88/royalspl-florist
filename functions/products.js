@@ -1,7 +1,7 @@
 import {
   fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems,
   fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo,
-  fetchNavTags, injectNavPills, injectCategoryIntro, setCanonical
+  fetchNavTags, injectNavPills, injectCategoryIntro, setCanonical, setMeta, applyHreflangSet
 } from './_lib.js';
 
 export async function onRequest(context) {
@@ -54,6 +54,15 @@ export async function onRequest(context) {
         const canon = new URL(url.origin + url.pathname);
         canon.searchParams.set('category', filters.category);
         html = setCanonical(html, canon.toString());
+        html = setMeta(html, 'property', 'og:url', canon.toString());
+        // 仅数字 id 分类页输出带参数 hreflang；名称参数会在上方 301 归一
+        if (/^\d+$/.test(filters.category)) {
+          html = applyHreflangSet(html, {
+            zh: `https://www.royalspl.shop/products?category=${filters.category}`,
+            en: `https://www.royalspl.shop/en/products?category=${filters.category}`,
+            xDefault: `https://www.royalspl.shop/products?category=${filters.category}`
+          });
+        }
       }
     } else {
       html = applySeoOverride(html, await fetchSeoOverride('products.html'));
