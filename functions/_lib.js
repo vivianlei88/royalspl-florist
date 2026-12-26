@@ -720,7 +720,11 @@ function plainText(content) {
 // 博客列表卡片
 export function buildBlogCard(p, lang) {
   const name = blogName(p, lang);
-  const summary = (p.excerpt || plainText(p.content_en || p.content || '')).slice(0, 100);
+  // 卡片摘要按站点语言取正文：中文站优先中文 content，英文站优先 content_en；excerpt 为单一字段，仅中文站优先使用
+  const summarySource = lang === 'en'
+    ? (plainText(p.content_en || p.content || '') || p.excerpt || '')
+    : (p.excerpt || plainText(p.content || p.content_en || ''));
+  const summary = summarySource.slice(0, 100);
   const date = (p.created_at || '').slice(0, 10);
   const img = p.image_url || '';
   let h = '<div class="post-card">';
@@ -749,7 +753,11 @@ export function buildArticleBody(p, lang) {  const name = blogName(p, lang);
 // 博客详情：注入 title / meta / BlogPosting JSON-LD
 export function injectBlogHead(html, post, lang, pageUrl) {
   const name = blogName(post, lang);
-  const desc = (post.excerpt || plainText(post.content_en || post.content || '')).slice(0, 160);
+  // meta 摘要按站点语言取正文：中文页优先中文 content，英文页优先 content_en；excerpt 为单一字段，仅中文站优先使用
+  const descSource = lang === 'en'
+    ? (plainText(post.content_en || post.content || '') || post.excerpt || '')
+    : (post.excerpt || plainText(post.content || post.content_en || ''));
+  const desc = descSource.slice(0, 160);
   const image = post.image_url || 'https://www.royalspl.shop/assets/og-share.jpg';
   const date = post.created_at || '';
   const title = lang === 'en'
