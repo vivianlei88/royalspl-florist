@@ -357,6 +357,32 @@
     var heroSlideIndex = 0;
     var heroSlideTimer = null;
     
+    // 英文站站内链接归一：去 .html、相对转绝对、中文根路径补 /en 前缀；外部链接原样
+    function enSiteLink(link) {
+        if (!link || typeof link !== 'string') return link;
+        var raw = link.trim();
+        if (!raw || /^(mailto:|tel:|#)/i.test(raw)) return raw;
+        if (/^(https?:)?\/\//i.test(raw)) {
+            try {
+                var u = new URL(raw, 'https://www.royalspl.shop');
+                if (u.hostname !== 'www.royalspl.shop' && u.hostname !== 'royalspl.shop') return raw;
+                raw = u.pathname + u.search + u.hash;
+            } catch (e) { return raw; }
+        }
+        var q = '', h = '';
+        var hi = raw.indexOf('#');
+        if (hi >= 0) { h = raw.slice(hi); raw = raw.slice(0, hi); }
+        var qi = raw.indexOf('?');
+        if (qi >= 0) { q = raw.slice(qi); raw = raw.slice(0, qi); }
+        var path = raw.replace(/\.html$/i, '');
+        if (path.charAt(0) !== '/') path = '/' + path;
+        if (path !== '/en' && path.indexOf('/en/') !== 0 &&
+            /^\/(products|product-detail|blog|blog-detail|categories|about|contact|faq|delivery|privacy|cart|checkout|login|account|orders|order-detail|order-success|payment|buynow|search|)$/i.test(path)) {
+            path = '/en' + path;
+        }
+        return path + q + h;
+    }
+
     function initHeroSlides(images, texts, links, fallbackText, fallbackLink) {
         var slidesContainer = document.getElementById('heroSlides');
         var dotsContainer = document.getElementById('heroDots');
@@ -487,7 +513,7 @@
                 var heroItems = settings.hero_images.map(heroItem);
                 heroImages = heroItems.map(function(o) { return o.url; });
                 heroImageTexts = heroItems.map(function(o) { return o.text; });
-                heroImageLinks = heroItems.map(function(o) { return o.link; });
+                heroImageLinks = heroItems.map(function(o) { return enSiteLink(o.link); });
             } else if (settings.hero_image) {
                 heroImages = [settings.hero_image];
             }
@@ -507,7 +533,7 @@
                         if (typeof x === 'string') { try { var o3 = JSON.parse(x); if (o3 && typeof o3 === 'object' && o3.url) return o3; } catch(e3) {} return { url: x, link: '', text: '' }; }
                         return { url: (x && x.url) || '', link: (x && x.link) || '', text: (x && x.text) || '' };
                     });
-                    initHeroSlides(heroItems3.map(function(o) { return o.url; }), heroItems3.map(function(o) { return o.text; }), heroItems3.map(function(o) { return o.link; }), settings.hero_cta_text_en || settings.hero_cta_text || '', ctaLink);
+                    initHeroSlides(heroItems3.map(function(o) { return o.url; }), heroItems3.map(function(o) { return o.text; }), heroItems3.map(function(o) { return enSiteLink(o.link); }), settings.hero_cta_text_en || settings.hero_cta_text || '', ctaLink);
                 } else if (settings && settings.hero_image) {
                     initHeroSlides([settings.hero_image]);
                 }
@@ -531,7 +557,7 @@
             var html = '';
             for (var i = 0; i < cards.length; i++) {
                 var card = cards[i];
-                var link = card.link_url || ('/en/products?category=' + card.id);
+                var link = enSiteLink(card.link_url || ('/en/products?category=' + encodeURIComponent(card.title_en || '')));
                 var imgHtml = card.image_url 
                     ? '<div class="collection-card-img-wrap"><img src="' + card.image_url + '" alt="' + (card.title_en || card.title_zh || 'Floral Collection') + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;"></div>'
                     : '<div class="collection-card-img-wrap" style="background:#F3EFEA;display:flex;align-items:center;justify-content:center;"></div>';
