@@ -7,7 +7,8 @@ export async function onRequest(context) {
   let html = await staticRes.text();
 
   try {
-    const posts = await fetchBlogPosts();
+    // Inject all post cards for crawlers that do not run JS; the front-end still paginates with PAGE_SIZE
+    const posts = await fetchBlogPosts(1000);
     if (posts.length > 0) {
       const cards = posts.map(p => buildBlogCard(p, 'en')).join('');
       html = injectContainer(html, 'postsList', cards);
