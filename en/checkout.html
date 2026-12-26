@@ -89,7 +89,6 @@
         .points-banner-actions { display: flex; gap: 10px; }
         .points-btn { padding: 10px 20px; border-radius: 5px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
         .points-btn-primary { background-color: #C9A961; color: #1A1A1A; }
-        .points-btn-secondary { background-color: transparent; color: #FAF8F5; border: 1px solid rgba(250,248,245,0.3); }
         .points-btn:hover { opacity: 0.9; }
         .summary-divider { border-top: 1px solid rgba(250,248,245,0.2); margin: 15px 0; }
         .summary-total { display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; }
@@ -1847,11 +1846,11 @@
             } else {
                 // Not logged in: prompt to login/register
                 textEl.innerHTML = '<strong>Member Exclusive</strong>: Login to earn <strong>' + points + ' points</strong> (worth ' + siteMoney(pointsValue) + ') with this order, redeemable next time!';
-                actionsEl.innerHTML = '<button class="points-btn points-btn-primary" onclick="location.href=\'/en/login?redirect=/en/checkout\'">Login</button><button class="points-btn points-btn-secondary" onclick="location.href=\'/en/register.html\'">Register</button>';
+                actionsEl.innerHTML = '<button class="points-btn points-btn-primary" onclick="location.href=\'/en/login?redirect=/en/checkout\'">Login</button>';
             }
         } catch(e) {
             textEl.innerHTML = '<strong>Member Exclusive</strong>: Login to earn <strong>' + points + ' points</strong> (worth ' + siteMoney(pointsValue) + ') with this order, redeemable next time!';
-            actionsEl.innerHTML = '<button class="points-btn points-btn-primary" onclick="location.href=\'/en/login?redirect=/en/checkout\'">Login</button><button class="points-btn points-btn-secondary" onclick="location.href=\'/en/register.html\'">Register</button>';
+            actionsEl.innerHTML = '<button class="points-btn points-btn-primary" onclick="location.href=\'/en/login?redirect=/en/checkout\'">Login</button>';
         }
     }
 
