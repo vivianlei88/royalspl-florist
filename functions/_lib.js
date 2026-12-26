@@ -13,6 +13,20 @@ export function setMeta(html, attr, key, val) {
   return html.replace(re, (m, p1, p2) => `${p1}${esc(val)}${p2}`);
 }
 
+// 替换已有 canonical 的 href；模板缺少 canonical 时在 </head> 前补一个自指标签
+export function setCanonical(html, url) {
+  const tagRe = /<link\b[^>]*\brel=["']canonical["'][^>]*>/i;
+  if (tagRe.test(html)) {
+    return html.replace(tagRe, (tag) => {
+      if (/\bhref=/i.test(tag)) {
+        return tag.replace(/\bhref=["'][^"']*["']/i, `href="${url}"`);
+      }
+      return tag.replace(/\s*\/?>$/, ` href="${url}">`);
+    });
+  }
+  return html.replace(/<\/head>/i, `    <link rel="canonical" href="${url}">\n</head>`);
+}
+
 // 读取后台 seo_overrides（表内键形如 index.html / en/contact.html）
 export async function fetchSeoOverride(pageKey) {
   try {
@@ -676,6 +690,7 @@ export function injectBlogHead(html, post, lang, pageUrl) {
   html = setMeta(html, 'property', 'og:description', desc);
   html = setMeta(html, 'property', 'og:image', image);
   html = setMeta(html, 'property', 'og:url', pageUrl);
+  html = setCanonical(html, pageUrl);
   html = setMeta(html, 'name', 'twitter:title', title);
   html = setMeta(html, 'name', 'twitter:description', desc);
   html = setMeta(html, 'name', 'twitter:image', image);

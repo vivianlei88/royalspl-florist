@@ -2975,172 +2975,50 @@
     async function renderSEOSitemapTab() {
         const container = document.getElementById('seoTabContent');
         container.innerHTML = '<div style="background:white;border-radius:8px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,0.05);">' +
-            '<div style="font-size:14px;color:#888;margin-bottom:10px;">Sitemap 自動生成與提交</div>' +
+            '<div style="font-size:14px;color:#888;margin-bottom:10px;">Sitemap 動態生成（統一版本）</div>' +
             '<div style="font-size:13px;color:#666;line-height:1.8;">' +
-            '點擊按鈕自動從數據庫讀取所有商品、分類、部落格文章，生成最新的 sitemap.xml，並自動提交到 GitHub。<br>' +
-            '提交後 Cloudflare Pages 會自動部署，大約1分鐘生效。' +
+            'Sitemap 由 Cloudflare 邊緣函數實時從數據庫讀取商品、分類、部落格文章與靜態頁面生成，中英雙語均在同一個 <b>sitemap.xml</b>，<b>無需再提交 GitHub</b>；新增或修改商品後會自動反映（邊緣快取最長 1 小時）。<br>' +
+            '規範連結：商品 /product-detail?id=、部落格 /blog-detail?id=、分類 /products?category=id，均與頁面 canonical 一致。' +
             '</div></div>';
         container.innerHTML += '<div style="background:white;border-radius:8px;padding:30px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.05);">' +
-            '<button class="btn btn-primary" style="font-size:16px;padding:15px 40px;" onclick="generateAndSubmitSitemap()">生成並提交 Sitemap</button>' +
+            '<button class="btn btn-primary" style="font-size:16px;padding:15px 40px;" onclick="checkLiveSitemap()">檢查線上 Sitemap</button>' +
             '<div id="sitemapResult" style="margin-top:20px;font-size:14px;"></div></div>';
     }
 
-    async function generateAndSubmitSitemap() {
+    async function checkLiveSitemap() {
         const resultDiv = document.getElementById('sitemapResult');
-        resultDiv.innerHTML = '<div style="color:#666;">正在生成 sitemap，請稍候...</div>';
+        resultDiv.innerHTML = '<div style="color:#666;">正在讀取線上 sitemap，請稍候...</div>';
         try {
-            // 1. 獲取 GitHub Token
-            const { data: tokenData } = await supabaseClient.from('site_settings').select('setting_value').eq('setting_key', 'github_token').single();
-            if (!tokenData) throw new Error('未找到 GitHub Token');
-            const githubToken = tokenData.setting_value;
-            const repoOwner = 'vivianlei88';
-            const repoName = 'royalspl-florist';
-
-            // 2. 讀取所有商品
-            const { data: products } = await supabaseClient.from('products').select('id, updated_at').eq('is_active', true);
-            // 3. 讀取所有分類
-            const { data: categories } = await supabaseClient.from('categories').select('id, updated_at');
-            // 4. 讀取所有已發布部落格
-            const { data: posts } = await supabaseClient.from('blog_posts').select('id, updated_at').eq('is_published', true);
-
-            // 5. 生成 sitemap XML
-            let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-            xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
-            
-            const baseUrl = 'https://www.royalspl.shop/';
-            const staticPages = ['', 'products.html', 'categories.html', 'blog.html', 'contact.html', 'faq.html', 'privacy.html'];
-            const today = new Date().toISOString().split('T')[0];
-            
-            staticPages.forEach(page => {
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + page + '</loc>\n';
-                xml += '    <lastmod>' + today + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>' + (page === '' ? '1.0' : '0.8') + '</priority>\n';
-                xml += '  </url>\n';
-            });
-            
-staticPages.forEach(page => {
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'en/' + page + '</loc>\n';
-                xml += '    <lastmod>' + today + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>' + (page === '' ? '1.0' : '0.8') + '</priority>\n';
-                xml += '  </url>\n';
-            });
-            (products || []).forEach(p => {
-                const lastmod = p.updated_at ? p.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'product-detail?id=' + p.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>0.7</priority>\n';
-                xml += '  </url>\n';
-            });
-            
-(products || []).forEach(p => {
-                const lastmod = p.updated_at ? p.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'en/product-detail?id=' + p.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>0.7</priority>\n';
-                xml += '  </url>\n';
-            });
-            (categories || []).forEach(c => {
-                const lastmod = c.updated_at ? c.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'categories?id=' + c.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>0.6</priority>\n';
-                xml += '  </url>\n';
-            });
-            
-(categories || []).forEach(c => {
-                const lastmod = c.updated_at ? c.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'en/categories?id=' + c.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>weekly</changefreq>\n';
-                xml += '    <priority>0.6</priority>\n';
-                xml += '  </url>\n';
-            });
-            (posts || []).forEach(p => {
-                const lastmod = p.updated_at ? p.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'blog-detail?id=' + p.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>monthly</changefreq>\n';
-                xml += '    <priority>0.5</priority>\n';
-                xml += '  </url>\n';
-            });
-            
-(posts || []).forEach(p => {
-                const lastmod = p.updated_at ? p.updated_at.split('T')[0] : today;
-                xml += '  <url>\n';
-                xml += '    <loc>' + baseUrl + 'en/blog-detail?id=' + p.id + '</loc>\n';
-                xml += '    <lastmod>' + lastmod + '</lastmod>\n';
-                xml += '    <changefreq>monthly</changefreq>\n';
-                xml += '    <priority>0.5</priority>\n';
-                xml += '  </url>\n';
-            });
-            xml += '</urlset>';
-
-            const totalUrls = staticPages.length + (products || []).length + (categories || []).length + (posts || []).length;
-
-            // 6. 獲取當前 sitemap.xml 的 SHA
-            const fileResp = await fetch('https://api.github.com/repos/' + repoOwner + '/' + repoName + '/contents/sitemap.xml', {
-                headers: { 'Authorization': 'Bearer ' + githubToken, 'Accept': 'application/vnd.github.v3+json' }
-            });
-            const fileData = await fileResp.json();
-            const sha = fileData.sha;
-
-            // 7. 提交到 GitHub
-            const commitResp = await fetch('https://api.github.com/repos/' + repoOwner + '/' + repoName + '/contents/sitemap.xml', {
-                method: 'PUT',
-                headers: { 'Authorization': 'Bearer ' + githubToken, 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: 'feat: 自動更新 sitemap.xml (' + totalUrls + ' 個URL)',
-                    content: btoa(unescape(encodeURIComponent(xml))),
-                    sha: sha
-                })
-            });
-
-            if (commitResp.ok) {
-                // 自動提交到多個搜索引擎
-                const sitemapUrl = 'https://www.royalspl.shop/sitemap.xml';
-                let pingResults = [];
-                
-                // 定義搜索引擎列表
-                const searchEngines = [
-                    { name: 'Google', url: 'https://www.google.com/ping?sitemap=' },
-                    { name: 'Bing', url: 'https://www.bing.com/ping?sitemap=' },
-                    { name: '百度', url: 'https://www.baidu.com/ping?sitemap=' },
-                    { name: 'Yandex', url: 'https://yandex.ru/ping?sitemap=' },
-                    { name: 'Ask', url: 'http://submissions.ask.com/ping?sitemap=' }
-                ];
-                
-                for (var i = 0; i < searchEngines.length; i++) {
-                    try {
-                        await fetch(searchEngines[i].url + encodeURIComponent(sitemapUrl), { mode: 'no-cors' });
-                        pingResults.push(searchEngines[i].name + ' ✅');
-                    } catch (e) {
-                        pingResults.push(searchEngines[i].name + ' ❌');
-                    }
-                }
-                
-                resultDiv.innerHTML = '<div style="color:#52C41A;font-weight:600;">✅ Sitemap 生成並提交成功！</div>' +
-                    '<div style="color:#666;margin-top:10px;">共 ' + totalUrls + ' 個 URL（靜態頁面 ' + staticPages.length + ' / 商品 ' + (products || []).length + ' / 分類 ' + (categories || []).length + ' / 部落格 ' + (posts || []).length + '）</div>' +
-                    '<div style="color:#666;margin-top:8px;">已通知搜索引擎（' + searchEngines.length + '個）：' + pingResults.join('、') + '</div>' +
-                    '<div style="color:#999;margin-top:5px;font-size:12px;">💡 香港常用：Google、Bing（含Yahoo）、百度<br>Cloudflare Pages 正在自動部署，大約1分鐘後生效</div>';
-            } else {
-                const err = await commitResp.json();
-                throw new Error('GitHub 提交失敗: ' + (err.message || commitResp.status));
-            }
+            const resp = await fetch('https://www.royalspl.shop/sitemap.xml', { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const xml = await resp.text();
+            const count = (xml.match(/<loc>/g) || []).length;
+            const dates = (xml.match(/<lastmod>[^<]+<\/lastmod>/g) || []).map(s => s.replace(/<\/?lastmod>/g, ''));
+            dates.sort();
+            const latest = dates.length ? dates[dates.length - 1] : '未知';
+            resultDiv.innerHTML =
+                '<div style="color:#52C41A;font-weight:600;">✅ 線上 Sitemap 正常（動態生成）</div>' +
+                '<div style="color:#666;margin-top:10px;">URL 總數：' + count + '　最新 lastmod：' + latest + '</div>' +
+                '<div style="margin-top:14px;">' +
+                '<a class="btn btn-primary" target="_blank" rel="noopener" href="https://www.royalspl.shop/sitemap.xml">打開 sitemap.xml</a> ' +
+                '<button class="btn btn-secondary" onclick="copySitemapUrl()">複製地址</button>' +
+                '</div>' +
+                '<div style="color:#999;margin-top:10px;font-size:12px;line-height:1.7;">Sitemap 由邊緣函數即時查詢 Supabase 生成，無需手動提交；可在 Google Search Console / Bing 站長工具提交一次該地址，搜索引擎會定期重新抓取。</div>';
         } catch (e) {
-            resultDiv.innerHTML = '<div style="color:#EA6668;font-weight:600;">❌ 生成失敗</div>' +
-                '<div style="color:#666;margin-top:10px;">' + e.message + '</div>';
+            resultDiv.innerHTML = '<div style="color:#EA6668;font-weight:600;">❌ 讀取失敗</div>' +
+                '<div style="color:#666;margin-top:10px;">' + ((e && e.message) ? e.message : e) + '</div>';
+        }
+    }
+
+    function copySitemapUrl() {
+        const url = 'https://www.royalspl.shop/sitemap.xml';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(() => {
+                const el = document.getElementById('sitemapResult');
+                if (el) el.insertAdjacentHTML('beforeend', '<div style="color:#52C41A;margin-top:8px;font-size:13px;">已複製：' + url + '</div>');
+            });
+        } else {
+            window.prompt('請複製 Sitemap 地址：', url);
         }
     }
 

@@ -1,12 +1,30 @@
 import {
   fetchActiveProducts, buildCardZh, injectGrid, injectCount, injectItemList, itemListItems,
   fetchSeoOverride, applySeoOverride, fetchCategories, buildFilterSeo, applyFilterSeo,
-  fetchNavTags, injectNavPills, injectCategoryIntro
+  fetchNavTags, injectNavPills, injectCategoryIntro, setCanonical
 } from './_lib.js';
 
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
+
+  // 规范归一：中文/英文分类名参数 301 到数字 id，保证同一分类只有一个自指规范 URL
+  const rawCategory = url.searchParams.get('category');
+  if (rawCategory && !/^\d+$/.test(rawCategory)) {
+    try {
+      const cats = await fetchCategories();
+      const hit = cats.find(c => c.name_zh === rawCategory || c.name_en === rawCategory);
+      if (hit) {
+        url.searchParams.set('category', String(hit.id));
+        return Response.redirect(url.toString(), 301, {
+          headers: { 'cache-control': 'public, max-age=86400' }
+        });
+      }
+    } catch (e) {
+      console.log('category normalize error:', e);
+    }
+  }
+
   const staticRes = await env.ASSETS.fetch(new URL('/products.html', url.origin));
   let html = await staticRes.text();
 
@@ -31,6 +49,12 @@ export async function onRequest(context) {
       const seo = buildFilterSeo({ category: filters.category, tag: filters.tag, lang: 'zh', cats });
       html = applyFilterSeo(html, seo);
       html = injectCategoryIntro(html, { category: filters.category, lang: 'zh', cats });
+      // 分类页有独立标题/描述/介绍，canonical 自指带 category 参数；tag/search 仍归一列表页
+      if (filters.category) {
+        const canon = new URL(url.origin + url.pathname);
+        canon.searchParams.set('category', filters.category);
+        html = setCanonical(html, canon.toString());
+      }
     } else {
       html = applySeoOverride(html, await fetchSeoOverride('products.html'));
     }

@@ -66,13 +66,13 @@ export async function onRequest() {
     });
   }
 
-  // Category filter pages (zh + en). The products page matches by name_zh; both locales pass the encoded Chinese name.
+  // Category filter pages (zh + en). Both locales use the numeric category id,
+  // which the products SSR filter and self-referencing canonical support.
   for (const c of categories) {
-    if (!c.name_zh) continue;
+    if (!c.id) continue;
     const lm = c.updated_at ? c.updated_at.split('T')[0] : today;
-    const cat = encodeURIComponent(c.name_zh);
     urls.push({
-      loc: `https://www.royalspl.shop/products?category=${cat}`,
+      loc: `https://www.royalspl.shop/products?category=${c.id}`,
       lastmod: lm,
       changefreq: 'weekly',
       priority: '0.6'
